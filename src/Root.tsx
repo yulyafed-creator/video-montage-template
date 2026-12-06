@@ -3,6 +3,7 @@ import { MotionExamples } from "./MotionExamples";
 import { CarouselStory } from "./CarouselStory";
 import { PromptExamples } from "./PromptExamples";
 import { StyleDemo } from "./StyleDemo";
+import { TeleskaDemo } from "./styles/teleska/TeleskaDemo";
 import { ChipLibrary } from "./ChipLibrary";
 import { InterfaceScene } from "./InterfaceScene";
 import { ImportedCompositions } from "./generated/Registry";
@@ -63,6 +64,14 @@ export const RemotionRoot = () => (
         fullScreenExplanation: true,
         lightTheme: false,
       }}
+    />
+    <Composition
+      id="Style-Teleska"
+      component={TeleskaDemo}
+      durationInFrames={300}
+      fps={30}
+      width={1080}
+      height={1920}
     />
     <Composition
       id="Chips-Library"

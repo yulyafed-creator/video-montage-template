@@ -19,12 +19,14 @@ if (!id || !outDir || !frames.length) {
   const root = path.resolve(__dirname, "..");
   const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), publicDir: path.join(root, "public") });
   // Направляющие в рендер не попадают сами (isRendering), поэтому showGuides не трогаем.
-  const composition = await selectComposition({ serveUrl, id, inputProps: {} });
+  // RENDER_PROPS — JSON входных пропсов (например {"textOnly":true} для проверки титров).
+  const inputProps = process.env.RENDER_PROPS ? JSON.parse(process.env.RENDER_PROPS) : {};
+  const composition = await selectComposition({ serveUrl, id, inputProps });
   fs.mkdirSync(outDir, { recursive: true });
   for (const f of frames.map(Number)) {
     const frame = Math.max(0, Math.min(composition.durationInFrames - 1, f));
     const output = path.join(outDir, `frame-${String(frame).padStart(5, "0")}.png`);
-    await renderStill({ serveUrl, composition, frame, output, inputProps: {} });
+    await renderStill({ serveUrl, composition, frame, output, inputProps });
     console.log(output);
   }
 })().catch((e) => {
