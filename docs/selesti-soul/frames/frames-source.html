@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Play;src:url(playfair-display-cyrillic-400-normal.woff2)format('woff2');unicode-range:U+0400-045F}
+@font-face{font-family:Play;src:url(playfair-display-latin-400-normal.woff2)format('woff2')}
+@font-face{font-family:Mont;font-weight:400;src:url(montserrat-cyrillic-400-normal.woff2)format('woff2');unicode-range:U+0400-045F}
+@font-face{font-family:Mont;font-weight:400;src:url(montserrat-latin-400-normal.woff2)format('woff2')}
+@font-face{font-family:Mont;font-weight:500;src:url(montserrat-cyrillic-500-normal.woff2)format('woff2');unicode-range:U+0400-045F}
+@font-face{font-family:Mont;font-weight:500;src:url(montserrat-latin-500-normal.woff2)format('woff2')}
+@font-face{font-family:Marck;src:url(marck-script-cyrillic-400-normal.woff2)format('woff2');unicode-range:U+0400-045F}
+@font-face{font-family:Marck;src:url(marck-script-latin-400-normal.woff2)format('woff2')}
+:root{--night:#0E0C0A;--gold:#C9A45C;--goldsoft:#E3C98F;--cream:#F1E8D8;--moss:#46553A}
+body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:40px;padding:40px}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--night);color:var(--cream);font-family:Mont}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.85) contrast(1.06) brightness(.78) sepia(.18)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,10,.82) 0%,rgba(14,12,10,.25) 32%,rgba(14,12,10,.1) 55%,rgba(14,12,10,.75) 100%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55) 100%)}
+.kicker{font-weight:500;letter-spacing:.42em;font-size:30px;color:var(--goldsoft);text-transform:uppercase}
+.h{font-family:Play;font-size:104px;line-height:1.02;letter-spacing:-.01em}
+.script{font-family:Marck;color:var(--gold);font-size:96px;line-height:1}
+.orn{display:flex;align-items:center;gap:18px;color:var(--gold)}
+.orn i{display:block;height:1.5px;width:150px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn i:last-child{transform:scaleX(-1)}
+.dust{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#f5dfa8cc,transparent),radial-gradient(1.5px 1.5px at 70% 22%,#f5dfa8aa,transparent),radial-gradient(2.5px 2.5px at 82% 61%,#f5dfa8bb,transparent),radial-gradient(1.5px 1.5px at 33% 72%,#f5dfa899,transparent),radial-gradient(2px 2px at 58% 48%,#f5dfa8aa,transparent),radial-gradient(1.5px 1.5px at 12% 58%,#f5dfa888,transparent),radial-gradient(2px 2px at 90% 36%,#f5dfa899,transparent)}
+.lbl{position:absolute;left:0;right:0;text-align:center}
+.tag{position:absolute;font-size:22px;letter-spacing:.3em;color:#ffffff66;right:24px;top:24px;font-weight:500}
+</style></head><body>
+
+<!-- 1. Хук -->
+<div class="f" id="f1">
+  <div class="bg" style="background-image:url(bg_9939.jpg);background-position:30% 50%"></div>
+  <div class="shade"></div><div class="vig"></div><div class="dust"></div>
+  <img src="IMG_8203_cut.png" style="position:absolute;left:190px;top:1010px;width:700px;filter:drop-shadow(0 38px 30px rgba(0,0,0,.65)) brightness(.95)">
+  <div class="lbl" style="top:330px">
+    <div class="kicker">Selesti Soul</div>
+    <div class="h" style="margin-top:46px">Смотри на тот,</div>
+    <div class="h">что притянул</div>
+    <div class="script" style="margin-top:14px">твой взгляд</div>
+    <div class="orn" style="justify-content:center;margin-top:40px"><i></i>✦<i></i></div>
+  </div>
+  <div class="tag">01 · ХУК</div>
+</div>
+
+<!-- 2. Камень + значение -->
+<div class="f" id="f2">
+  <div class="bg" style="background-image:url(bg_45634.jpg);background-position:22% 50%"></div>
+  <div class="shade"></div><div class="vig"></div><div class="dust"></div>
+  <img src="IMG_8203_cut.png" style="position:absolute;left:150px;top:900px;width:780px;transform:rotate(-6deg);filter:drop-shadow(0 30px 26px rgba(0,0,0,.7))">
+  <div style="position:absolute;left:96px;top:300px">
+    <div class="kicker" style="font-size:26px">Камень 01 / 03</div>
+    <div style="font-family:Mont;font-weight:500;font-size:84px;letter-spacing:.24em;margin-top:30px">МАЛАХИТ</div>
+    <div style="height:1.5px;width:420px;background:linear-gradient(90deg,var(--gold),transparent);margin:28px 0"></div>
+    <div style="font-family:Play;font-size:56px;line-height:1.2">спокойствие<br>и равновесие</div>
+  </div>
+  <div class="tag">02 · КАМЕНЬ</div>
+</div>
+
+<!-- 3. Дзи: деталь с выноской -->
+<div class="f" id="f3">
+  <div class="bg" style="background-image:url(dzi_crop.jpg)"></div>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(14,12,10,.55) 0%,rgba(14,12,10,.1) 30%,rgba(14,12,10,.35) 60%,rgba(14,12,10,.88) 100%)"></div>
+  <div style="position:absolute;left:118px;top:690px;width:360px;height:360px;border:2px solid #E3C98F;border-radius:50%;box-shadow:0 0 50px #e3c98f66"></div>
+  <svg style="position:absolute;inset:0" width="1080" height="1920"><path d="M420 1010 C 520 1150, 600 1190, 640 1260" stroke="#E3C98F" stroke-width="2" fill="none"/><circle cx="640" cy="1260" r="6" fill="#E3C98F"/></svg>
+  <div style="position:absolute;left:300px;right:96px;top:1290px">
+    <div class="kicker" style="font-size:24px">Бусина Дзи</div>
+    <div style="font-family:Play;font-size:64px;line-height:1.1;margin-top:20px">у каждого узора —<br>своё значение</div>
+  </div>
+  <div class="tag">03 · ДЕТАЛЬ</div>
+</div>
+
+<!-- 4. На руке -->
+<div class="f" id="f4">
+  <div class="bg" style="background-image:url(p0087.jpg);background-position:50% 50%"></div>
+  <div class="shade"></div><div class="vig"></div>
+  <div class="lbl" style="top:300px">
+    <div class="kicker">Как носить</div>
+    <div class="h" style="font-size:88px;margin-top:36px">Дзи — на пульс,</div>
+    <div class="script" style="font-size:84px;margin-top:10px">к внутренней стороне</div>
+  </div>
+  <div style="position:absolute;left:96px;right:96px;top:1420px;text-align:center;font-size:36px;letter-spacing:.06em;color:#F1E8D8cc">правая рука — активнее · левая — мягче</div>
+  <div class="tag">04 · НА РУКЕ</div>
+</div>
+
+<!-- 5. Подарок -->
+<div class="f" id="f5">
+  <div class="bg" style="background-image:url(p0073.jpg);background-position:50% 60%"></div>
+  <div class="shade"></div><div class="dust"></div>
+  <div style="position:absolute;left:96px;top:300px;width:880px">
+    <div class="kicker" style="font-size:26px">Новогодний подарок</div>
+    <div class="h" style="font-size:90px;margin-top:34px">Собран руками</div>
+    <div class="h" style="font-size:90px">под одного</div>
+    <div class="script" style="font-size:92px;margin-top:6px">человека</div>
+  </div>
+  <div style="position:absolute;left:96px;top:1430px;font-size:34px;letter-spacing:.08em;color:#F1E8D8dd">в фирменной коробке · отправка СДЭК</div>
+  <div class="tag">05 · ПОДАРОК</div>
+</div>
+
+<!-- 6. Финал / вопрос -->
+<div class="f" id="f6">
+  <div class="bg" style="background-image:url(bg_48919.jpg);background-size:200% auto;background-repeat:no-repeat;background-position:100% 100%;filter:brightness(.9) sepia(.1)"></div>
+  <div class="vig"></div><div class="dust"></div>
+  <div class="lbl" style="top:300px">
+    <div class="h" style="font-size:96px">Какой</div>
+    <div class="script" style="font-size:104px">откликнулся?</div>
+    <div style="display:flex;justify-content:center;gap:54px;margin-top:80px">
+      <div style="width:190px;height:190px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-family:Play;font-size:84px;color:var(--goldsoft)">1</div>
+      <div style="width:190px;height:190px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-family:Play;font-size:84px;color:var(--goldsoft)">2</div>
+      <div style="width:190px;height:190px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-family:Play;font-size:84px;color:var(--goldsoft)">3</div>
+    </div>
+    <div style="font-size:38px;margin-top:60px;color:#F1E8D8dd">напиши цифру в комментариях</div>
+  </div>
+  <div style="position:absolute;top:1300px;right:96px;width:440px;text-align:right">
+    <div class="orn" style="justify-content:flex-end"><i style="width:60px"></i><i></i>☾<i></i></div>
+    <div style="font-family:Play;font-size:50px;letter-spacing:.22em;margin-top:26px;line-height:1.15">SELESTI<br>SOUL</div>
+    <div class="kicker" style="font-size:22px;margin-top:14px;letter-spacing:.38em">ресурсные украшения</div>
+  </div>
+  <div class="tag">06 · ФИНАЛ</div>
+</div>
+</body></html>
