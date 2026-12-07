@@ -5,6 +5,7 @@ import { PromptExamples } from "./PromptExamples";
 import { StyleDemo } from "./StyleDemo";
 import { TeleskaDemo } from "./styles/teleska/TeleskaDemo";
 import { MotivationDemo } from "./styles/motivation/MotivationDemo";
+import { AstroDemo } from "./styles/astro/AstroDemo";
 import { ChipLibrary } from "./ChipLibrary";
 import { InterfaceScene } from "./InterfaceScene";
 import { ImportedCompositions } from "./generated/Registry";
@@ -70,6 +71,14 @@ export const RemotionRoot = () => (
       id="Style-Motivation"
       component={MotivationDemo}
       durationInFrames={240}
+      fps={30}
+      width={1080}
+      height={1920}
+    />
+    <Composition
+      id="Style-Astro"
+      component={AstroDemo}
+      durationInFrames={360}
       fps={30}
       width={1080}
       height={1920}
