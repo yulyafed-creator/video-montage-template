@@ -67,6 +67,8 @@ export type AstroProps = {
   cuts: AstroCut[];
   captions: AstroCaption[];
   inserts: Record<string, AstroInsert>;
+  /** Заголовок первого кадра: вверху, держится до смены сцены. */
+  headline?: { from: number; to: number; label?: string; big: string; script?: string; scriptAt?: number };
   /** Центр головы в кадре (для орбиты вокруг головы). */
   head?: [number, number];
   textOnly?: boolean;
@@ -214,9 +216,10 @@ const Script = ({ text, p, color, size, style }: { text: string; p: number; colo
 
 const OrbitInsert = ({ ins, t, start }: { ins: Extract<AstroInsert, { kind: "orbit" }>; t: number; start: number }) => {
   const cx = 540;
-  const cy = 860;
+  const cy = 830;
   const rings = [ease(t, start + 0.1, start + 0.9), ease(t, start + 0.3, start + 1.2), ease(t, start + 0.5, start + 1.5)];
-  const radii = [190, 300, 400];
+  // Круги крупнее: подписи планет помещаются, лучи остаются в кадре.
+  const radii = [220, 345, 445];
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 70% 50% at 50% 45%, ${A.color.navyLight}, ${A.color.navy} 70%)` }} />
@@ -225,7 +228,7 @@ const OrbitInsert = ({ ins, t, start }: { ins: Extract<AstroInsert, { kind: "orb
         {radii.map((r, i) => (
           <DrawCircle key={i} cx={cx} cy={cy} r={r} p={rings[i]} color={A.color.gold} width={i === 1 ? 2 : 1.2} />
         ))}
-        <Rays cx={cx} cy={cy} r1={radii[2] + 14} r2={radii[2] + 50} n={48} p={rings[2]} color={A.color.gold} spin={(t - start) * 6} />
+        <Rays cx={cx} cy={cy} r1={radii[2] + 10} r2={radii[2] + 26} n={60} p={rings[2]} color={A.color.gold} spin={(t - start) * 6} />
         <circle cx={cx} cy={cy} r={46 * rings[0]} fill={A.color.peach} opacity={0.9} />
       </svg>
       {ins.label ? (
@@ -237,7 +240,8 @@ const OrbitInsert = ({ ins, t, start }: { ins: Extract<AstroInsert, { kind: "orb
         // Планеты расходятся по средней орбите по кругу и медленно плывут.
         const a = -Math.PI / 2 + (i / ins.items.length) * Math.PI * 2 + (t - start) * 0.12;
         const p = ease(t, item.at, item.at + 0.35);
-        const x = cx + Math.cos(a) * radii[1];
+        // Подпись не выходит за безопасные поля: центр по X не дальше 360 от середины.
+        const x = Math.min(cx + 360, Math.max(cx - 360, cx + Math.cos(a) * radii[1]));
         const y = cy + Math.sin(a) * radii[1];
         return (
           <div key={i} style={{ position: "absolute", left: x, top: y, translate: "-50% -50%", textAlign: "center", opacity: p, scale: String(0.6 + 0.4 * p) }}>
@@ -310,11 +314,11 @@ const StatementInsert = ({ ins, t, start }: { ins: Extract<AstroInsert, { kind: 
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 60% 40% at 50% 44%, ${A.color.navyLight}, ${A.color.navy} 70%)` }} />
       <Stars count={50} seed="stmt" color={A.color.gold} area={[60, 260, 1020, 1400]} t={t} />
       <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }}>
-        <Rays cx={540} cy={840} r1={250} r2={420} n={72} p={p} color={A.color.gold} spin={(t - start) * 4} />
-        <DrawCircle cx={540} cy={840} r={240} p={p} color={A.color.gold} width={1.6} />
-        <DrawCircle cx={540} cy={840} r={262} p={p} color={A.color.gold} width={1} dash="2 10" />
+        <Rays cx={540} cy={840} r1={355} r2={450} n={84} p={p} color={A.color.gold} spin={(t - start) * 4} />
+        <DrawCircle cx={540} cy={840} r={330} p={p} color={A.color.gold} width={1.6} />
+        <DrawCircle cx={540} cy={840} r={348} p={p} color={A.color.gold} width={1} dash="2 10" />
       </svg>
-      <div style={{ position: "absolute", left: 100, right: 100, top: 840, translate: "0 -50%", textAlign: "center" }}>
+      <div style={{ position: "absolute", left: 240, right: 240, top: 840, translate: "0 -50%", textAlign: "center" }}>
         {ins.words.map((w, i) => {
           const q = ease(t, w.at, w.at + (w.style === "script" ? 0.6 : 0.4));
           if (w.style === "label") return <Label key={i} text={w.text} p={q} color={A.color.gold} style={{ marginBottom: 12 }} />;
@@ -348,9 +352,21 @@ const CaptionView = ({ c, t }: { c: AstroCaption; t: number }) => {
   );
 };
 
+/** Заголовок ролика вверху первого кадра: подпись, крупное слово, рукописный акцент. */
+const Headline = ({ h, t }: { h: NonNullable<AstroProps["headline"]>; t: number }) => {
+  const out = interpolate(t, [h.to - 0.1, h.to], [1, 0], clamp);
+  return (
+    <div style={{ position: "absolute", left: 90, right: 90, top: A.headline.top, textAlign: "center", opacity: out, textShadow: "0 2px 16px rgba(40,20,10,.5), 0 0 2px rgba(40,20,10,.45)" }}>
+      {h.label ? <Label text={h.label} p={ease(t, h.from, h.from + 0.3)} color={A.color.text} size={A.headline.label} /> : null}
+      <Serif text={h.big} p={ease(t, h.from + 0.1, h.from + 0.55)} color={A.color.text} size={A.headline.big} style={{ marginTop: 8 }} />
+      {h.script ? <Script text={h.script} p={ease(t, h.scriptAt ?? h.from + 0.5, (h.scriptAt ?? h.from + 0.5) + 0.7)} color={A.color.cream} size={A.headline.script} style={{ marginTop: -10 }} /> : null}
+    </div>
+  );
+};
+
 // ---------- ролик ----------
 
-export const AstroReel = ({ seconds, video, videoEnd, voice, music, framing, cuts, captions, inserts, head = [540, 760], textOnly = false }: AstroProps) => {
+export const AstroReel = ({ seconds, video, videoEnd, voice, music, framing, cuts, captions, inserts, headline, head = [540, 760], textOnly = false }: AstroProps) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const f = (s: number) => Math.round(s * fps);
@@ -382,6 +398,11 @@ export const AstroReel = ({ seconds, video, videoEnd, voice, music, framing, cut
           </Sequence>
         );
       })}
+      {headline ? (
+        <Sequence name={`Заголовок • ${headline.big}`} from={f(headline.from)} durationInFrames={f(headline.to) - f(headline.from)}>
+          <Headline h={headline} t={t} />
+        </Sequence>
+      ) : null}
       {captions.map((c, i) => (
         <Sequence key={`c${i}`} name={`Титр • ${c.big ?? c.label}`} from={f(c.from)} durationInFrames={f(c.to) - f(c.from)}>
           <CaptionView c={c} t={t} />
