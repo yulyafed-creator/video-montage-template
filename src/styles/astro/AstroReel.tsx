@@ -48,14 +48,27 @@ const ease = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1],
 export type AstroFraming = Record<"far" | "mid", { zoom: number; focus: readonly [number, number] }>;
 /** Монтаж: план лица (толчок крупности на смене) или вставка. orbitAt — золотая орбита вокруг головы. */
 export type AstroCut = { at: number; face?: "far" | "mid"; insert?: string; orbit?: boolean };
-/** small — одна разреженная строка; big — подпись + крупное слово + рукописный акцент. */
-export type AstroCaption = { from: number; to: number; kind: "small" | "big"; label?: string; big?: string; script?: string; scriptAt?: number };
+/** small — одна разреженная строка; big — подпись + крупное слово + рукописный акцент;
+ *  plate — фраза журнальным шрифтом на бордовой плашке. */
+export type AstroCaption = { from: number; to: number; kind: "small" | "big" | "plate"; label?: string; big?: string; script?: string; scriptAt?: number };
 /** Точка списка или планета орбиты: текст и время появления. */
 export type AstroItem = { text: string; at: number };
 export type AstroInsert =
   | { kind: "orbit"; label?: string; items: AstroItem[]; title?: AstroItem; subtitle?: AstroItem }
   | { kind: "list"; label: string; title: AstroItem; script?: AstroItem; items: AstroItem[]; media?: { file: string; size: [number, number]; parts: { from: number; src: number }[] } }
-  | { kind: "statement"; words: { text: string; at: number; style: "label" | "big" | "script" }[] };
+  | { kind: "statement"; words: { text: string; at: number; style: "label" | "big" | "script" }[] }
+  /** Бордовая карточка: номера в скобках, полароид с видео на скрепке, рваная записка. */
+  | {
+      kind: "points";
+      label: string;
+      title: AstroItem;
+      script?: AstroItem;
+      items: AstroItem[];
+      note?: AstroItem;
+      media?: { file: string; size: [number, number]; parts: { from: number; src: number }[] };
+    }
+  /** Лист бумаги на скрепках: строки по одной, ключевые — на бордовой плашке. */
+  | { kind: "paper"; lines: { text: string; at: number; plate?: boolean; size?: number; style?: "serif" | "label" }[] };
 
 export type AstroProps = {
   seconds: number;
@@ -69,6 +82,8 @@ export type AstroProps = {
   inserts: Record<string, AstroInsert>;
   /** Заголовок первого кадра: вверху, держится до смены сцены. */
   headline?: { from: number; to: number; label?: string; big: string; script?: string; scriptAt?: number };
+  /** Круглая печать с бегущим по кругу текстом на планах лица. */
+  stamp?: { text: string; from: number; to: number; at?: [number, number] };
   /** Центр головы в кадре (для орбиты вокруг головы). */
   head?: [number, number];
   textOnly?: boolean;
@@ -330,12 +345,141 @@ const StatementInsert = ({ ins, t, start }: { ins: Extract<AstroInsert, { kind: 
   );
 };
 
+/** Скрепка из тонкой линии. */
+const Clip = ({ x, y, rot = 0, color = A.color.gold }: { x: number; y: number; rot?: number; color?: string }) => (
+  <svg width="60" height="140" viewBox="0 0 60 140" style={{ position: "absolute", left: x, top: y, rotate: `${rot}deg` }}>
+    <path d="M20 120 V30 a12 12 0 0 1 24 0 V110 a18 18 0 0 1 -36 0 V40" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" />
+  </svg>
+);
+
+/** Фото/видео в рамке-полароиде, немного повёрнуто, со скрепкой. */
+const Polaroid = ({ media, t, start, x, y, w, h, rot }: { media: NonNullable<Extract<AstroInsert, { kind: "points" }>["media"]>; t: number; start: number; x: number; y: number; w: number; h: number; rot: number }) => {
+  const { fps } = useVideoConfig();
+  const f = (s: number) => Math.round(s * fps);
+  const p = ease(t, start + 0.15, start + 0.55);
+  const k = Math.max(w / media.size[0], h / media.size[1]);
+  return (
+    <div style={{ position: "absolute", left: x, top: y + (1 - p) * 60, opacity: p, rotate: `${rot}deg`, background: "#fbf7f0", padding: "16px 16px 60px", boxShadow: "0 24px 50px rgba(0,0,0,.4)" }}>
+      <div style={{ position: "relative", width: w, height: h, overflow: "hidden" }}>
+        {media.parts.map((part, i) => {
+          const to = i + 1 < media.parts.length ? media.parts[i + 1].from : start + 60;
+          return (
+            <Sequence key={i} from={f(part.from) - f(start)} durationInFrames={Math.max(1, f(to) - f(part.from))} layout="none">
+              <Video src={staticFile(media.file)} trimBefore={f(part.src)} muted style={{ position: "absolute", width: media.size[0] * k, height: media.size[1] * k, left: (w - media.size[0] * k) / 2, top: (h - media.size[1] * k) * 0.65, maxWidth: "none", filter: A.grade }} />
+            </Sequence>
+          );
+        })}
+      </div>
+      <Clip x={w / 2 - 14} y={-70} rot={4} />
+    </div>
+  );
+};
+
+const PointsInsert = ({ ins, t, start }: { ins: Extract<AstroInsert, { kind: "points" }>; t: number; start: number }) => (
+  <AbsoluteFill style={{ background: `radial-gradient(ellipse 80% 60% at 40% 30%, ${A.color.navyLight}, ${A.color.navy} 75%)` }}>
+    <Stars count={24} seed="points" color={A.color.gold} area={[80, 260, 1000, 1350]} t={t} />
+    {ins.media ? <Polaroid media={ins.media} t={t} start={start} x={575} y={330} w={360} h={450} rot={5} /> : null}
+    <div style={{ position: "absolute", left: 100, top: 400, width: 440 }}>
+      <Label text={ins.label} p={ease(t, start, start + 0.4)} color={A.color.gold} size={30} />
+      <Serif text={ins.title.text} p={ease(t, ins.title.at, ins.title.at + 0.4)} color={A.color.text} size={78} style={{ marginTop: 22, textAlign: "left", transformOrigin: "left" }} />
+      {ins.script ? <Script text={ins.script.text} p={ease(t, ins.script.at, ins.script.at + 0.6)} color={A.color.gold} size={66} style={{ marginTop: 12 }} /> : null}
+    </div>
+    <div style={{ position: "absolute", left: 100, top: 880, width: 880 }}>
+      {ins.items.map((item, i) => {
+        const p = ease(t, item.at, item.at + 0.35);
+        return (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 30, marginBottom: 20, opacity: p, translate: `${(1 - p) * -30}px 0` }}>
+            <div style={{ fontFamily: A.font.serif, fontSize: 100, lineHeight: 1, color: A.color.gold }}>[{i + 1}]</div>
+            <div style={{ fontFamily: A.font.serif, fontSize: 74, lineHeight: 1.05, color: A.color.text }}>{item.text}</div>
+          </div>
+        );
+      })}
+    </div>
+    {ins.note ? (
+      <div
+        style={{
+          position: "absolute",
+          // Записка ниже пунктов и левее зоны кнопок (X ≤ 862 ниже Y 1348).
+          left: 330,
+          top: 1170,
+          width: 500,
+          padding: "26px 30px 30px",
+          background: A.color.paper,
+          rotate: "-4deg",
+          opacity: ease(t, ins.note.at, ins.note.at + 0.35),
+          scale: String(0.9 + 0.1 * ease(t, ins.note.at, ins.note.at + 0.35)),
+          clipPath: "polygon(0 4%, 6% 0, 14% 3%, 25% 0, 38% 4%, 52% 1%, 66% 4%, 80% 0, 92% 3%, 100% 0, 100% 96%, 90% 100%, 76% 97%, 60% 100%, 45% 96%, 30% 100%, 15% 97%, 0 100%)",
+          boxShadow: "0 18px 40px rgba(0,0,0,.35)",
+        }}
+      >
+        <Script text={ins.note.text} p={ease(t, ins.note.at + 0.15, ins.note.at + 0.9)} color={A.color.burgundy} size={60} style={{ lineHeight: 1.05 }} />
+      </div>
+    ) : null}
+  </AbsoluteFill>
+);
+
+const PaperInsert = ({ ins, t, start }: { ins: Extract<AstroInsert, { kind: "paper" }>; t: number; start: number }) => {
+  const p = ease(t, start, start + 0.5);
+  return (
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse 80% 60% at 50% 40%, ${A.color.navyLight}, ${A.color.navy} 75%)` }}>
+      <div style={{ position: "absolute", left: 120, top: 300 + (1 - p) * 80, width: 840, height: 1040, background: "#f6efe4", rotate: "-1.5deg", boxShadow: "0 30px 70px rgba(0,0,0,.45)", opacity: p }}>
+        <Clip x={150} y={-60} rot={-6} />
+        <Clip x={630} y={-60} rot={6} />
+        <div style={{ position: "absolute", inset: "110px 50px 60px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, textAlign: "center" }}>
+          {ins.lines.map((line, i) => {
+            const q = ease(t, line.at, line.at + 0.35);
+            if (line.style === "label") return <Label key={i} text={line.text} p={q} color={A.color.burgundy} size={34} style={{ margin: "14px 0" }} />;
+            const text = <Serif text={line.text} p={q} color={line.plate ? A.color.cream : A.color.ink} size={line.size ?? 90} style={{ textTransform: "none" }} />;
+            return line.plate ? (
+              <div key={i} style={{ background: A.color.burgundy, borderRadius: 14, padding: "4px 36px 12px", opacity: q, clipPath: `inset(0 ${(1 - q) * 100}% 0 0 round 14px)` }}>
+                {text}
+              </div>
+            ) : (
+              <div key={i}>{text}</div>
+            );
+          })}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Круглая печать: текст по кругу медленно вращается, в центре звезда. */
+const RoundStamp = ({ text, t, start, at }: { text: string; t: number; start: number; at: [number, number] }) => {
+  const p = ease(t, start, start + 0.5);
+  const r = 86;
+  return (
+    <svg width="240" height="240" viewBox="0 0 240 240" style={{ position: "absolute", left: at[0] - 120, top: at[1] - 120, opacity: p * 0.95, scale: String(0.8 + 0.2 * p) }}>
+      <defs>
+        <path id="astro-stamp" d={`M120 ${120 - r} a${r} ${r} 0 1 1 -0.1 0`} />
+      </defs>
+      <g transform={`rotate(${(t - start) * 18} 120 120)`}>
+        <text fontFamily="AstroSans, sans-serif" fontWeight={500} fontSize={19} letterSpacing="4" fill={A.color.cream} style={{ textTransform: "uppercase" }}>
+          <textPath href="#astro-stamp">{text}</textPath>
+        </text>
+      </g>
+      <circle cx="120" cy="120" r={r - 22} fill="none" stroke={A.color.cream} strokeWidth="1.2" opacity="0.8" />
+      <path d="M120 96 L125 115 L144 120 L125 125 L120 144 L115 125 L96 120 L115 115 Z" fill={A.color.gold} />
+    </svg>
+  );
+};
+
 // ---------- титры на лице ----------
 // Рукописный акцент на лице — кремовый: золотой теряется на тёплом и красном.
 
 const CaptionView = ({ c, t }: { c: AstroCaption; t: number }) => {
   const out = interpolate(t, [c.to - 0.08, c.to], [1, 0], clamp);
   const shadow = "0 2px 14px rgba(40,20,10,.45), 0 0 2px rgba(40,20,10,.4)";
+  if (c.kind === "plate") {
+    const p = ease(t, c.from, c.from + 0.3);
+    return (
+      <div style={{ position: "absolute", left: 120, right: 120, top: A.caption.bottom, translate: "0 -100%", textAlign: "center", opacity: out }}>
+        <span style={{ display: "inline-block", background: A.color.burgundy, borderRadius: 14, padding: "6px 30px 12px", boxShadow: "0 10px 30px rgba(40,10,15,.35)", clipPath: `inset(0 ${(1 - p) * 100}% 0 0 round 14px)` }}>
+          <span style={{ fontFamily: A.font.serif, fontSize: 58, lineHeight: 1.1, color: A.color.cream }}>{c.big}</span>
+        </span>
+      </div>
+    );
+  }
   if (c.kind === "small") {
     return (
       <div style={{ position: "absolute", left: A.caption.side, right: A.caption.side, top: A.caption.bottom, translate: "0 -100%", textAlign: "center", opacity: out, textShadow: shadow }}>
@@ -366,7 +510,7 @@ const Headline = ({ h, t }: { h: NonNullable<AstroProps["headline"]>; t: number 
 
 // ---------- ролик ----------
 
-export const AstroReel = ({ seconds, video, videoEnd, voice, music, framing, cuts, captions, inserts, headline, head = [540, 760], textOnly = false }: AstroProps) => {
+export const AstroReel = ({ seconds, video, videoEnd, voice, music, framing, cuts, captions, inserts, headline, stamp, head = [540, 760], textOnly = false }: AstroProps) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const f = (s: number) => Math.round(s * fps);
@@ -392,12 +536,27 @@ export const AstroReel = ({ seconds, video, videoEnd, voice, music, framing, cut
         return (
           <Sequence key={`i${i}`} name={`Вставка ${cut.insert}`} from={f(cut.at)} durationInFrames={f(end) - f(cut.at)}>
             <Iris start={cut.at} t={t} bg={A.color.navy}>
-              {ins.kind === "orbit" ? <OrbitInsert ins={ins} t={t} start={cut.at} /> : ins.kind === "list" ? <ListInsert ins={ins} t={t} start={cut.at} /> : <StatementInsert ins={ins} t={t} start={cut.at} />}
+              {ins.kind === "orbit" ? (
+                <OrbitInsert ins={ins} t={t} start={cut.at} />
+              ) : ins.kind === "list" ? (
+                <ListInsert ins={ins} t={t} start={cut.at} />
+              ) : ins.kind === "points" ? (
+                <PointsInsert ins={ins} t={t} start={cut.at} />
+              ) : ins.kind === "paper" ? (
+                <PaperInsert ins={ins} t={t} start={cut.at} />
+              ) : (
+                <StatementInsert ins={ins} t={t} start={cut.at} />
+              )}
             </Iris>
             <Audio src={staticFile(A.sfx.whoosh)} volume={A.sfx.volume} />
           </Sequence>
         );
       })}
+      {stamp && !textOnly ? (
+        <Sequence name="Круглая печать" from={f(stamp.from)} durationInFrames={f(stamp.to) - f(stamp.from)}>
+          <RoundStamp text={stamp.text} t={t} start={stamp.from} at={stamp.at ?? [860, 1130]} />
+        </Sequence>
+      ) : null}
       {headline ? (
         <Sequence name={`Заголовок • ${headline.big}`} from={f(headline.from)} durationInFrames={f(headline.to) - f(headline.from)}>
           <Headline h={headline} t={t} />
