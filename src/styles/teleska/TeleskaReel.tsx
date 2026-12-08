@@ -52,8 +52,9 @@ export type TeleskaCaption = { from: number; to: number; text: string; kind: "pl
 /** Видео на карточке вставки: src — секунда в клипе, size — размер клипа,
  *  pos — какую часть кадра оставить (0,5 — середина), card — свой размер карточки. */
 export type TeleskaMedia = { file: string; from: number; to: number; src: number; size: [number, number]; pos?: [number, number]; card?: [number, number] };
-/** Вставка: карточки с видео или перечёркнутое слово по центру. */
-export type TeleskaInsert = { media?: TeleskaMedia[]; crossedWord?: string };
+/** Вставка: карточки с видео, перечёркнутое слово по центру или своя графическая
+ *  сцена (scene: компонент рисует бежевый слайд; время в нём — от начала вставки). */
+export type TeleskaInsert = { media?: TeleskaMedia[]; crossedWord?: string; scene?: React.ReactNode };
 
 export type TeleskaProps = {
   seconds: number;
@@ -194,6 +195,7 @@ const InsertView = ({ insert, start }: { insert: TeleskaInsert; start: number })
   const f = (s: number) => Math.round(s * fps);
   return (
     <AbsoluteFill style={{ background: T.color.beige }}>
+      {insert.scene ?? null}
       {insert.crossedWord ? <CrossedWord word={insert.crossedWord} start={start} /> : null}
       {(insert.media ?? []).map((m, i) => (
         <Sequence key={`${m.file}-${m.from}`} name={`Видео • ${m.file.split("/").pop()}`} from={f(m.from) - f(start)} durationInFrames={f(m.to) - f(m.from)}>
