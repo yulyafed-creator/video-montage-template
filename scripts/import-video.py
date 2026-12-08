@@ -200,6 +200,26 @@ def frame_camera(face, source, frame, eyes, max_zoom):
             "zoom": round(scale / fill, 3), "faceX": round(left + scale * fx, 1), "eyesY": round(top + scale * ey, 1)}
 
 
+def normalize_loudness(ffmpeg, path, target, peak):
+    """Громкость голоса к target LUFS с пиком не выше peak dBTP — два прохода loudnorm.
+
+    Порог тишины и нарезка уже посчитаны по неусиленному звуку, здесь меняется
+    только итоговая громкость. Второй проход линейный, если это возможно, —
+    голос не сжимается динамически.
+    """
+    probe = subprocess.run([ffmpeg, "-hide_banner", "-nostats", "-i", str(path), "-af",
+                            f"loudnorm=I={target}:TP={peak}:LRA=11:print_format=json", "-f", "null", "-"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    m = json.loads(probe.stderr[probe.stderr.rindex("{"):probe.stderr.rindex("}") + 1])
+    tmp = path.with_name(path.stem + "-loud.wav")
+    run([ffmpeg, "-y", "-v", "error", "-i", path, "-af",
+         f"loudnorm=I={target}:TP={peak}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+         f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true",
+         "-ar", "48000", tmp])
+    tmp.replace(path)
+    print(f"   голос: {float(m['input_i']):.1f} → {target} LUFS, пик ≤ {peak} dBTP", flush=True)
+
+
 def stage_box(top, bottom, width=1080, stage=(STAGE_WIDTH, STAGE_HEIGHT)):
     """Холст сцены (по умолчанию 888x800), вписанный в зону [top, bottom] по центру.
 
@@ -726,6 +746,7 @@ def main():
     ap.add_argument("--transcript", type=Path, help="Reuse word-level JSON: [{start,end,word}]")
     ap.add_argument("--keep", type=Path, help="Manual source intervals [[start,end],...]; restores or changes cuts")
     ap.add_argument("--scenes", type=Path, help="Visual scenes in edited timeline: [{start,end,asset}]")
+    ap.add_argument("--cinematic", action="store_true", help="Киношный вид: цвет камеры, виньетка, зерно (src/styles/cinematic)")
     ap.add_argument("--fullscreen", action="store_true", help="Стиль 2: сцены на весь экран вместо камеры (fullScreenExplanation)")
     ap.add_argument("--fresh", action="store_true", help="Ignore an exact-source reviewed preset and regenerate the draft")
     ap.add_argument("--model-dir", default=str(ROOT / ".models"))
@@ -746,6 +767,8 @@ def main():
     cfg = {**DEFAULTS, **json.loads((ROOT / "editing-profile.json").read_text(encoding="utf-8-sig"))}
     if args.fullscreen:
         cfg["fullScreenExplanation"] = True
+    if args.cinematic:
+        cfg["cinematicLook"] = True
     meta = json.loads(run([args.ffprobe, "-v", "error", "-show_streams", "-show_format", "-of", "json", src]).stdout)
     video = next(s for s in meta["streams"] if s["codec_type"] == "video")
     size = display_size(video)
@@ -892,6 +915,8 @@ def main():
         audio_filters.append(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,afade=t=in:d={fade},afade=t=out:st={b-a-fade}:d={fade}[a{i}]")
     audio_filters.append("".join(f"[a{i}]" for i in range(len(edits))) + f"concat=n={len(edits)}:v=0:a=1[out]")
     run([args.ffmpeg, "-y", "-v", "error", "-i", folder / "voice.wav", "-filter_complex", ";".join(audio_filters), "-map", "[out]", folder / "voice-edited.wav"])
+    if cfg.get("voiceLoudness"):
+        normalize_loudness(args.ffmpeg, folder / "voice-edited.wav", cfg["voiceLoudness"], cfg.get("voicePeak", -1.5))
     prefix = f"projects/{ident}/"
     scenes = json.loads(args.scenes.read_text(encoding="utf-8-sig")) if args.scenes else []
     previous_end = 0
@@ -922,7 +947,7 @@ def main():
         shutil.copy2(asset, folder / filename)
         scene['publicAsset'] = prefix + filename
     split_expression = ' || '.join(f'(frame>={round(s["start"]*fps)} && frame<{round(s["end"]*fps)})' for s in scenes) or 'false'
-    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
+    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
         # Возврат камеры после полноэкранной графики — проявление за 6 кадров, без вспышки.
         "const back=Math.min(1," + ",".join([f"frame>={round(s['end']*fps)}&&frame<{round(s['end']*fps)+6}?(frame-{round(s['end']*fps)}+1)/6:1" for s in scenes] or ["1"]) + ");", f"return <AbsoluteFill showInTimeline={{false}} style={{{{background:'#111',fontFamily:{json.dumps(cfg['textFont'])}}}}}>", f'<Sequence name="Субтитры • раскрыть" durationInFrames={{{total}}} style={{{{zIndex:2}}}}>']
     for caption_index, c in enumerate(captions):
@@ -951,12 +976,15 @@ def main():
         if scene.get("component") and scene.get("fullCanvas"):
             body = f'<{scene["component"]} layout={{fullScreenExplanation?"tall":"wide"}}/>'
         lines += [f'<Sequence name="Объяснение {i+1} • визуализация" from={{{a}}} durationInFrames={{{b-a}}} style={{{{zIndex:1}}}}>', f'<div style={{{{position:"absolute",width:1080,height:fullScreenExplanation?1920:{cfg["splitCameraTop"]},overflow:"hidden"}}}}>', '<Backdrop light={lightTheme}/>', f'<Interactive.Div name="Материал {i+1} • масштаб и ключи" durationInFrames={{{b-a}}} style={{{{position:"absolute",left:{full["left"]},top:fullScreenExplanation?{full["top"]}:{half["top"]},width:fullScreenExplanation?{tall[0]}:{canvas[0]},height:fullScreenExplanation?{tall[1]}:{canvas[1]},scale:fullScreenExplanation?{full["scale"]}:{half["scale"]},translate:"0px 0px",opacity:1}}}}>', body, '</Interactive.Div></div></Sequence>']
-    lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:fullScreenExplanation?(active?0:back):1,overflow:"hidden"}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],{{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"}}),transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
+    lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:fullScreenExplanation?(active?0:back):1,overflow:"hidden"{',filter:CINEMATIC_GRADE' if cfg.get('cinematicLook') else ''}}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],{{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"}}),transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
     for i, e in enumerate(edits):
         lines.append(f'<Video name="Видео {i+1} • исходник {e["sourceStart"]:.2f}с" src={{staticFile({json.dumps(prefix+source.name)})}} from={{{e["timelineFrame"]}}} trimBefore={{{round(e["sourceStart"]*fps)}}} durationInFrames={{{e["frames"]}}} muted objectFit="cover" style={{{{position:"absolute",...(split?CAMERA.split:CAMERA.full)}}}}/>')
     lines.append('</Interactive.Div></div>')
     for i, e in enumerate(edits):
         lines.append(f'<Audio name="Голос {i+1}" src={{staticFile({json.dumps(prefix+"voice-edited.wav")})}} from={{{e["timelineFrame"]}}} trimBefore={{{e["timelineFrame"]}}} durationInFrames={{{e["frames"]}}} volume={{1}}/>')
+    if cfg.get("cinematicLook"):
+        # Виньетка и зерно над камерой и сценами, под субтитрами (у субтитров zIndex 2).
+        lines.append(f'<Sequence name="Киношный вид • виньетка и зерно" durationInFrames={{{total}}} style={{{{zIndex:1,pointerEvents:"none"}}}}><CinematicOverlay/></Sequence>')
     lines += [f'<Sequence name="Направляющие • НЕ ЭКСПОРТ" durationInFrames={{{total}}} style={{{{zIndex:20,pointerEvents:"none"}}}}>{{showGuides && !getRemotionEnvironment().isRendering ? <ProjectGuides opacity={{{cfg["guideOpacity"]}}}/> : null}}</Sequence>', '</AbsoluteFill>;', '};']
     generated = ROOT / "src" / "generated"
     generated.mkdir(exist_ok=True)
