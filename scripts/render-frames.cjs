@@ -21,12 +21,14 @@ if (!id || !outDir || !frames.length) {
   // Направляющие в рендер не попадают сами (isRendering), поэтому showGuides не трогаем.
   // RENDER_PROPS — JSON входных пропсов (например {"textOnly":true} для проверки титров).
   const inputProps = process.env.RENDER_PROPS ? JSON.parse(process.env.RENDER_PROPS) : {};
-  const composition = await selectComposition({ serveUrl, id, inputProps });
+  // REMOTION_BROWSER_EXECUTABLE — свой Chrome/Chromium, если скачать штатный нельзя (облако, офлайн).
+  const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE || null;
+  const composition = await selectComposition({ serveUrl, id, inputProps, browserExecutable });
   fs.mkdirSync(outDir, { recursive: true });
   for (const f of frames.map(Number)) {
     const frame = Math.max(0, Math.min(composition.durationInFrames - 1, f));
     const output = path.join(outDir, `frame-${String(frame).padStart(5, "0")}.png`);
-    await renderStill({ serveUrl, composition, frame, output, inputProps });
+    await renderStill({ serveUrl, composition, frame, output, inputProps, browserExecutable });
     console.log(output);
   }
 })().catch((e) => {
