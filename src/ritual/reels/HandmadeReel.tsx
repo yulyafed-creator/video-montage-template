@@ -101,7 +101,7 @@ const scenes: Scene[] = [
         <Smoke opacity={0.3} startFrom={8} />
         <Dust seed="n3" count={30} />
         <Flash strength={0.45} />
-        <TopBlock align="center" top={520}>
+        <TopBlock align="center" top={720}>
           <Body size={60} style={{ color: ritual.cream }}>
             сила природы —
           </Body>

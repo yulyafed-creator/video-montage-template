@@ -62,12 +62,12 @@ const scenes: Scene[] = [
           zoom={[1.06, 1.0]}
         />
         <PhotoCard
-          src={`${P}/photo/c8600.jpg`}
-          width={720}
-          height={720}
+          src={`${P}/photo/sq8600.jpg`}
+          width={620}
+          height={620}
           cx={540}
-          cy={1150}
-          zoom={[1.35, 1.5]}
+          cy={1290}
+          zoom={[1.0, 1.06]}
         />
         <Dust seed="c4" count={26} />
         <Flash strength={0.45} />
@@ -94,13 +94,13 @@ const scenes: Scene[] = [
           zoom={[1.0, 1.1]}
         />
         <PhotoCard
-          src={`${P}/photo/c8605.jpg`}
-          width={720}
-          height={720}
+          src={`${P}/photo/sq8605.jpg`}
+          width={620}
+          height={620}
           cx={540}
-          cy={1150}
-          zoom={[1.35, 1.5]}
-          tilt={2}
+          cy={1290}
+          zoom={[1.0, 1.06]}
+          tilt={0}
         />
         <Dust seed="e4" count={26} />
         <Flash strength={0.45} />
@@ -131,12 +131,12 @@ const scenes: Scene[] = [
           zoom={[1.1, 1.0]}
         />
         <PhotoCard
-          src={`${P}/photo/c8597.jpg`}
-          width={720}
-          height={720}
+          src={`${P}/photo/sq8597.jpg`}
+          width={620}
+          height={620}
           cx={540}
-          cy={1150}
-          zoom={[1.35, 1.5]}
+          cy={1290}
+          zoom={[1.0, 1.06]}
         />
         <Smoke opacity={0.22} startFrom={14} />
         <Dust seed="v4" count={26} />
@@ -166,12 +166,12 @@ const scenes: Scene[] = [
           filter="brightness(.55) sepia(.2)"
         />
         <PhotoCard
-          src={`${P}/photo/c8600.jpg`}
-          width={600}
-          height={560}
+          src={`${P}/photo/sq8600.jpg`}
+          width={440}
+          height={440}
           cx={540}
-          cy={890}
-          zoom={[1.4, 1.5]}
+          cy={1080}
+          zoom={[1.0, 1.05]}
           delay={6}
           tilt={0}
         />
@@ -183,7 +183,7 @@ const scenes: Scene[] = [
             с лазуритом?
           </Script>
         </TopBlock>
-        <div style={{ position: "absolute", left: 96, right: 96, top: 1220 }}>
+        <div style={{ position: "absolute", left: 96, right: 96, top: 1340 }}>
           <CodeWord word="ЛАЗУРИТ" note="напиши в личку" delay={16} />
         </div>
       </AbsoluteFill>

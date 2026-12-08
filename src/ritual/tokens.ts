@@ -28,7 +28,7 @@ export const safe = {
 } as const;
 
 /** Поля текста внутри безопасной зоны. */
-export const pad = { x: 96, top: 300 } as const;
+export const pad = { x: 96, top: 620 } as const;
 
 /** Общий грейд: сток, каталог и фотосессия выглядят одним миром. */
 export const grade = "saturate(.85) contrast(1.06) brightness(.78) sepia(.18)";

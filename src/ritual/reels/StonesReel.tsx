@@ -114,10 +114,10 @@ const scenes: Scene[] = [
           zoom={[1.0, 1.07]}
           filter={gradeSoft}
         />
-        <Callout cx={225} cy={875} r={175} to={[520, 640]} delay={6} />
+        <Callout cx={225} cy={875} r={175} to={[470, 1095]} delay={6} />
         <Dust seed="d" count={24} />
         <Flash strength={0.45} />
-        <TopBlock>
+        <TopBlock top={1120}>
           <Kicker size={26}>Камень 02 / 02</Kicker>
           <Stone delay={3} size={70} style={{ marginTop: 30 }}>
             ДЗИ «9 ГЛАЗ»

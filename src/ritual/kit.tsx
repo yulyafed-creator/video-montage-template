@@ -138,7 +138,7 @@ export const Bg: React.FC<BgProps> = ({
           style={{
             opacity: shade,
             background:
-              "linear-gradient(180deg,rgba(14,12,10,.86) 0%,rgba(14,12,10,.35) 30%,rgba(14,12,10,.08) 52%,rgba(14,12,10,.55) 82%,rgba(14,12,10,.85) 100%)",
+              "linear-gradient(180deg,rgba(14,12,10,.72) 0%,rgba(14,12,10,.55) 28%,rgba(14,12,10,.5) 50%,rgba(14,12,10,.15) 72%,rgba(14,12,10,.75) 100%)",
           }}
         />
       )}
@@ -267,9 +267,9 @@ export const PhotoCard: React.FC<{
   cx = 540,
   cy = 1080,
   delay = 2,
-  position = "50% 55%",
-  zoom = [1.12, 1.22],
-  tilt = -2,
+  position = "50% 50%",
+  zoom = [1.0, 1.06],
+  tilt = 0,
 }) => {
   const textOnly = useTextOnly();
   const f = useCurrentFrame();

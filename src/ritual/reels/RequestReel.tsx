@@ -33,18 +33,18 @@ const Request: React.FC<{
   bg: React.ReactNode;
   card?: string;
   cardPos?: string;
-}> = ({ n, label, stone, text, bg, card, cardPos = "50% 62%" }) => (
+}> = ({ n, label, stone, text, bg, card, cardPos = "50% 50%" }) => (
   <AbsoluteFill>
     {bg}
     {card && (
       <PhotoCard
         src={card}
-        width={720}
-        height={720}
+        width={620}
+        height={620}
         cx={540}
-        cy={1150}
+        cy={1290}
         position={cardPos}
-        zoom={[1.35, 1.5]}
+        zoom={[1.0, 1.06]}
       />
     )}
     <Dust seed={n} count={26} />
@@ -78,7 +78,7 @@ const scenes: Scene[] = [
         />
         <Smoke opacity={0.3} />
         <Dust seed="h2" />
-        <TopBlock align="center" top={520}>
+        <TopBlock align="center" top={720}>
           <Kicker>Selesti Soul</Kicker>
           <Title delay={3} style={{ marginTop: 40 }}>
             Какой браслет
@@ -138,7 +138,7 @@ const scenes: Scene[] = [
             zoom={[1.1, 1.02]}
           />
         }
-        card={`${P}/photo/c8207.jpg`}
+        card={`${P}/photo/sq8207.jpg`}
       />
     ),
   },
@@ -166,7 +166,7 @@ const scenes: Scene[] = [
             position="22% 50%"
           />
         }
-        card={`${P}/photo/c8210.jpg`}
+        card={`${P}/photo/sq8210.jpg`}
       />
     ),
   },
@@ -192,7 +192,7 @@ const scenes: Scene[] = [
             zoom={[1.12, 1.02]}
           />
         }
-        card={`${P}/photo/c8247.jpg`}
+        card={`${P}/photo/sq8247.jpg`}
       />
     ),
   },
