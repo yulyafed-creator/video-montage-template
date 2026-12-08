@@ -1,0 +1,54 @@
+[
+  {
+    "start": 6.55,
+    "end": 10.1,
+    "component": "MissHabitsScene",
+    "canvas": [
+      944,
+      465
+    ],
+    "fullCanvas": [
+      944,
+      1000
+    ]
+  },
+  {
+    "start": 10.1,
+    "end": 17.45,
+    "component": "HabitsScene",
+    "canvas": [
+      944,
+      465
+    ],
+    "fullCanvas": [
+      944,
+      1000
+    ]
+  },
+  {
+    "start": 17.45,
+    "end": 28.7,
+    "component": "FantasyScene",
+    "canvas": [
+      944,
+      465
+    ],
+    "fullCanvas": [
+      944,
+      1000
+    ]
+  },
+  {
+    "start": 28.7,
+    "end": 34.5,
+    "component": "DifferenceScene",
+    "canvas": [
+      944,
+      465
+    ],
+    "fullCanvas": [
+      944,
+      1000
+    ]
+  }
+]
