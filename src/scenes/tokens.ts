@@ -41,6 +41,8 @@ export const light = {
 export const accent = "#C0A17B";
 /** Винный — редкий сильный акцент бренда, не чаще раза за ролик. */
 export const accentStrong = "#7D1F32";
+/** Текст и значки на заливке акцентом: белый на золотистом бежевом не читается. */
+export const onAccent = "#40372F";
 export const positive = "#35c66b";
 export const negative = "#ff4d6d";
 

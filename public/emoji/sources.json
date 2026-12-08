@@ -1,8 +1,20 @@
 [
   {
+    "file": "airplane.png",
+    "size": "96x96",
+    "bytes": 12461,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "alarm_clock.png",
     "size": "96x96",
     "bytes": 16932,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "baby.png",
+    "size": "96x96",
+    "bytes": 12613,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
@@ -15,6 +27,18 @@
     "file": "brain.png",
     "size": "96x96",
     "bytes": 14601,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "broken_heart.png",
+    "size": "96x96",
+    "bytes": 9140,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "bust_in_silhouette.png",
+    "size": "96x96",
+    "bytes": 4966,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
@@ -42,6 +66,18 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "couch_and_lamp.png",
+    "size": "96x96",
+    "bytes": 8714,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "crescent_moon.png",
+    "size": "96x96",
+    "bytes": 6708,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "cross_mark.png",
     "size": "96x96",
     "bytes": 2262,
@@ -54,15 +90,39 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "face_with_tears_of_joy.png",
+    "size": "96x96",
+    "bytes": 12793,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "fire.png",
     "size": "96x96",
     "bytes": 9310,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "footprints.png",
+    "size": "96x96",
+    "bytes": 2147,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "gear.png",
     "size": "96x96",
     "bytes": 18489,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "globe_showing_europe_africa.png",
+    "size": "96x96",
+    "bytes": 17123,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "hot_beverage.png",
+    "size": "96x96",
+    "bytes": 10539,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
@@ -90,6 +150,12 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "mobile_phone.png",
+    "size": "96x96",
+    "bytes": 6609,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "money_bag.png",
     "size": "96x96",
     "bytes": 11013,
@@ -102,9 +168,33 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "person_with_veil.png",
+    "size": "96x96",
+    "bytes": 13406,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "popcorn.png",
+    "size": "96x96",
+    "bytes": 11438,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "red_heart.png",
     "size": "96x96",
     "bytes": 8776,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "repeat_button.png",
+    "size": "96x96",
+    "bytes": 6385,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "ring.png",
+    "size": "96x96",
+    "bytes": 10820,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
@@ -114,9 +204,27 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "round_pushpin.png",
+    "size": "96x96",
+    "bytes": 5588,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "speech_balloon.png",
     "size": "96x96",
     "bytes": 4101,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "television.png",
+    "size": "96x96",
+    "bytes": 14487,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "thought_balloon.png",
+    "size": "96x96",
+    "bytes": 8427,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {

@@ -6,6 +6,7 @@
   "openingPaddingSeconds": 0.05,
   "minimumKeepSeconds": 0.3,
   "captionWords": 1,
+  "gluePrepositions": true,
   "captionFont": "Tahoma",
   "captionSize": 74,
   "captionY": 1280,

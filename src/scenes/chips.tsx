@@ -1,7 +1,7 @@
 import React from "react";
 import { Img, staticFile, useCurrentFrame } from "remotion";
 import { at, beat, css, drift, enter } from "./motion";
-import { accent, palette, radius, type as typo } from "./tokens";
+import { accent, palette, radius, type as typo, onAccent } from "./tokens";
 import { LOCAL_EMOJI } from "../generated/emoji";
 
 // База плашек: из них собирается почти любая объяснительная сцена.
@@ -73,7 +73,7 @@ export const Chip = ({
         background: filled ? accent : c.surface,
         border: `1px solid ${tone === "accent" ? `${accent}77` : filled ? "transparent" : c.line}`,
         boxShadow: "0 10px 34px rgba(0,0,0,.42)",
-        color: filled ? "#ffffff" : c.text,
+        color: filled ? onAccent : c.text,
         ...typo.label,
         whiteSpace: "nowrap",
         ...style,

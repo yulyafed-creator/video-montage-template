@@ -9,7 +9,7 @@ import {
   Send,
   Upload,
 } from "lucide-react";
-import { accent, card, negative, palette, radius, stroke, type as typo } from "./tokens";
+import { accent, card, negative, palette, radius, stroke, type as typo, onAccent } from "./tokens";
 
 // Элементы интерфейса для сцен.
 //
@@ -88,12 +88,12 @@ export const PrimaryButton = ({
       padding: children ? "18px 32px" : 22,
       borderRadius: radius.small,
       background: accent,
-      color: "#ffffff",
+      color: onAccent,
       ...typo.label,
       ...style,
     }}
   >
-    {Icon ? <Icon size={34} color="#ffffff" strokeWidth={stroke + 0.25} /> : null}
+    {Icon ? <Icon size={34} color={onAccent} strokeWidth={stroke + 0.25} /> : null}
     {children}
   </div>
 );

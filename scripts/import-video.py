@@ -62,6 +62,10 @@ DEFAULTS = {
     "maxCameraZoomSplit": 1.8,
 }
 
+# Предлоги, которые в субтитре держатся вместе со следующим словом.
+PREPOSITIONS = {"за", "на", "в", "во", "к", "ко", "с", "со", "о", "об", "обо", "про", "для", "из", "от", "до", "по",
+                "у", "без", "при", "над", "под", "через", "перед", "между"}
+
 # Холст сцены объяснения. Все сцены из src/scenes рисуются на нём, а импорт
 # вписывает его в свободную зону кадра: в 50/50 — масштабом, по центру зоны.
 STAGE_WIDTH, STAGE_HEIGHT = 888, 800
@@ -848,8 +852,12 @@ def main():
     for i, w in enumerate(mapped):
         group.append(w)
         gap = i == len(mapped) - 1 or mapped[i + 1]["start"] - w["end"] > 0.25
-        next_glue = i + 1 < len(mapped) and mapped[i+1]["word"].lower() in {"за", "на", "в", "к", "с", "со", "о", "об", "про", "для", "из", "от", "до", "по"}
-        if len(group) >= cfg["captionWords"] or gap or (len(group) == 1 and next_glue) or re.search(r"[.!?,:;]$", w["word"]):
+        next_glue = i + 1 < len(mapped) and mapped[i+1]["word"].lower() in PREPOSITIONS
+        # Предлог не показывается один: при gluePrepositions он ждёт следующее
+        # слово даже при captionWords=1 («по человеку», «в белом»). Пауза
+        # длиннее 0,25 с и знак препинания всё равно закрывают субтитр.
+        hold = cfg.get("gluePrepositions", False) and w["word"].lower() in PREPOSITIONS and len(group) < 2
+        if (len(group) >= cfg["captionWords"] and not hold) or gap or (len(group) == 1 and next_glue) or re.search(r"[.!?,:;]$", w["word"]):
             captions.append({"text": " ".join(x["word"] for x in group), "startMs": round(group[0]["start"] * 1000), "endMs": round(w["end"] * 1000), "timestampMs": None, "confidence": None})
             group = []
     save(folder / "captions.json", captions)

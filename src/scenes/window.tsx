@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { Plus, Send } from "lucide-react";
 import { arrive, at, drift, pushIn } from "./motion";
-import { accent, palette, radius, shadow, step, stroke, type as typo } from "./tokens";
+import { accent, palette, radius, shadow, step, stroke, type as typo, onAccent } from "./tokens";
 
 // Окно приложения: то, о чём говорят, показано само, а не описано плашкой.
 //
@@ -255,7 +255,7 @@ export const Composer = ({
               padding: "6px 14px",
               borderRadius: 999,
               background: accent,
-              color: "#ffffff",
+              color: onAccent,
               opacity: chipOn,
               scale: String(0.7 + chipOn * 0.3),
             }}
@@ -295,7 +295,7 @@ export const Bubble = ({
         padding: `${step[2]}px ${step[3]}px`,
         borderRadius: radius.card,
         background: mine ? accent : light ? "rgba(16,22,32,.05)" : "rgba(255,255,255,.06)",
-        color: mine ? "#ffffff" : c.text,
+        color: mine ? onAccent : c.text,
         ...typo.caption,
         lineHeight: 1.45,
         opacity: show,

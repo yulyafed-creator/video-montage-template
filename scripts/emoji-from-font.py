@@ -61,6 +61,25 @@ CHARACTERS = {
     "speech_balloon": "\U0001f4ac",
     "thumbs_up": "\U0001f44d",
     "warning": "\u26a0\ufe0f",
+    # Добавлены для ролика «скучаешь по человеку»: привычки пары и фантазия о будущем.
+    "airplane": "\u2708\ufe0f",
+    "baby": "\U0001f476",
+    "broken_heart": "\U0001f494",
+    "bust_in_silhouette": "\U0001f464",
+    "couch_and_lamp": "\U0001f6cb\ufe0f",
+    "crescent_moon": "\U0001f319",
+    "face_with_tears_of_joy": "\U0001f602",
+    "footprints": "\U0001f463",
+    "globe_showing_europe_africa": "\U0001f30d",
+    "hot_beverage": "\u2615",
+    "mobile_phone": "\U0001f4f1",
+    "person_with_veil": "\U0001f470",
+    "popcorn": "\U0001f37f",
+    "repeat_button": "\U0001f501",
+    "ring": "\U0001f48d",
+    "round_pushpin": "\U0001f4cd",
+    "television": "\U0001f4fa",
+    "thought_balloon": "\U0001f4ad",
 }
 
 
