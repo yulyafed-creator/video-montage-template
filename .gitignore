@@ -47,3 +47,6 @@ references/*/
 .gh-auth/
 gh-auth/
 hosts.yml
+
+# Коммерческий шрифт автора — только локально
+public/fonts/Qanelas*
