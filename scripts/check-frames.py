@@ -9,11 +9,11 @@
      (так выглядел contain для телефонного видео в нижней половине 50/50).
   2. Графика сцены стоит в безопасной рамке: не выше Y=250, не ниже субтитра,
      и собрана вокруг середины зоны, а не прижата к верху.
-  3. Субтитры в 50/50 стоят на границе половин (Y=960), в обычном кадре —
-     на Y из профиля. Проверяется по коду композиции.
+  3. Субтитры в кадре «графика сверху, лицо снизу» стоят на splitCaptionY
+     профиля (сейчас Y=1000 при границе 768, 40/60). Проверяется по коду.
 
 Итог — отчёт в консоли и contact sheet out/check/<композиция>/sheet.png с
-безопасной рамкой и линией 960 поверх кадров. Код выхода 1, если что-то не так.
+безопасной рамкой и линией границы камеры поверх кадров. Код выхода 1, если что-то не так.
 """
 import json
 import re
@@ -67,7 +67,7 @@ def empty_bars(img, top, bottom):
     return found
 
 
-def graphic_box(img, bottom=895):
+def graphic_box(img, bottom):
     """Где в верхней зоне стоит содержимое сцены: яркие пиксели, не фон."""
     gray = img[:bottom].mean(axis=2)
     mask = gray > 100
@@ -97,6 +97,9 @@ def main():
     scenes = review.get("visualScenes", [])
     full_explanation = bool(entry.get("props", {}).get("fullScreenExplanation"))
     marks = pick_frames(total, fps, scenes)
+    # Граница графики и камеры и центр зоны графики — из профиля проекта.
+    camera_top = int(profile.get("splitCameraTop", 960))
+    zone_centre = (profile.get("splitGraphicTop", 270) + profile.get("splitGraphicBottom", 900)) / 2
     out = ROOT / "out" / "check" / ident
     for old in out.glob("frame-*.png"):
         old.unlink()
@@ -112,12 +115,12 @@ def main():
         t = f"{frame / fps:5.2f} с (кадр {frame})"
         split = kind == "scene" and not full_explanation
         if kind == "camera" or split:
-            top = 960 if split else 0
+            top = camera_top if split else 0
             bars = empty_bars(img, top, 1920)
             if bars:
                 problems.append(f"{t}: пустая полоса у камеры ({', '.join(bars)}) — видео не закрывает зону")
         if split:
-            box = graphic_box(img)
+            box = graphic_box(img, camera_top - 5)
             if box is None:
                 problems.append(f"{t}: в верхней половине нет графики")
             else:
@@ -128,13 +131,13 @@ def main():
                     problems.append(f"{t}: {note} — вылезает к верхней рамке (нужно ниже {SAFE_TOP + 16})")
                 elif x0 < SAFE_LEFT + 16 or x1 > SAFE_RIGHT - 16:
                     problems.append(f"{t}: {note} — выходит за боковую рамку")
-                elif not 500 <= centre <= 680 and y1 - y0 > 120:
-                    problems.append(f"{t}: {note} — сцена прижата {'к верху' if centre < 500 else 'к субтитру'}")
+                elif not zone_centre - 90 <= centre <= zone_centre + 90 and y1 - y0 > 120:
+                    problems.append(f"{t}: {note} — сцена прижата {'к верху' if centre < zone_centre else 'к камере'}")
                 else:
                     print(f"  {t}: {note}")
         tile = img.copy()
         cv2.rectangle(tile, (72, 234), (1016, 1348), (255, 157, 36), 3)
-        cv2.line(tile, (0, 960), (1080, 960), (55, 217, 223), 2)
+        cv2.line(tile, (0, camera_top), (1080, camera_top), (55, 217, 223), 2)
         tiles.append(cv2.resize(tile, (270, 480)))
     count, tops = caption_positions(code)
     split_y = profile.get("splitCaptionY", 960)

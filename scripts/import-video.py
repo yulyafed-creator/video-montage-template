@@ -56,6 +56,13 @@ DEFAULTS = {
     "splitGraphicTop": 270,
     "splitGraphicBottom": 900,
     "splitCaptionY": 960,
+    # Граница графики и камеры в режиме «графика сверху, лицо снизу». 960 — 50/50,
+    # 768 — 40/60 (графика 40 %, камера 60 %).
+    "splitCameraTop": 960,
+    "captionBackground": "rgba(0,0,0,.88)",
+    "captionColor": "white",
+    "captionPadding": "20px",
+    "captionRadius": 24,
     "faceEyesFull": 0.40,
     "faceEyesSplit": 0.42,
     "maxCameraZoomFull": 1.15,
@@ -864,7 +871,7 @@ def main():
     face, face_problem = find_face(args.ffmpeg, source, keeps, size)
     framing = {"source": list(size), "face": face, "problem": face_problem,
                "full": frame_camera(face, size, (1080, 1920), cfg["faceEyesFull"], cfg["maxCameraZoomFull"]),
-               "split": frame_camera(face, size, (1080, 960), cfg["faceEyesSplit"], cfg["maxCameraZoomSplit"])}
+               "split": frame_camera(face, size, (1080, 1920 - cfg["splitCameraTop"]), cfg["faceEyesSplit"], cfg["maxCameraZoomSplit"])}
     print(f"   кадр: {'лицо найдено' if face else face_problem}", flush=True)
     print("4/5 Building editable camera/audio/subtitle clips", flush=True)
     run([args.ffmpeg, "-y", "-v", "error", "-i", source, "-vn", "-ar", "48000", "-ac", "2", *(["-af", cfg["voiceFilter"]] if cfg["processVoice"] else []), folder / "voice.wav"])
@@ -912,7 +919,7 @@ def main():
         if caption_index == 0 and a <= math.ceil(fps * 0.12):
             a = 0
         text = html.escape(c["text"])
-        lines.append(f'<Interactive.Div name="{text}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:active&&fullScreenExplanation?1420:split?{cfg["splitCaptionY"]}:{cfg["captionY"]},translate:"-50% -50%",width:"max-content",maxWidth:850,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg["captionSize"]},lineHeight:1.1,color:"white",textAlign:"center",background:"rgba(0,0,0,.88)",padding:"20px",borderRadius:24}}}}>{text}</Interactive.Div>')
+        lines.append(f'<Interactive.Div name="{text}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:active&&fullScreenExplanation?1420:split?{cfg["splitCaptionY"]}:{cfg["captionY"]},translate:"-50% -50%",width:"max-content",maxWidth:850,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg["captionSize"]},lineHeight:1.1,color:{json.dumps(cfg["captionColor"])},textAlign:"center",background:{json.dumps(cfg["captionBackground"])},padding:{json.dumps(cfg["captionPadding"])},borderRadius:{cfg["captionRadius"]}}}}}>{text}</Interactive.Div>')
     lines += ['</Sequence>']
     for i, scene in enumerate(scenes):
         a, b = round(scene['start']*fps), round(scene['end']*fps)
@@ -925,8 +932,8 @@ def main():
         # Холст сцены 888x800 вписан в зону графики по центру: в 50/50 — между
         # безопасной рамкой сверху и субтитром на границе половин.
         full, half = stage_box(cfg["fullGraphicTop"], cfg["fullGraphicBottom"]), stage_box(cfg["splitGraphicTop"], cfg["splitGraphicBottom"])
-        lines += [f'<Sequence name="Объяснение {i+1} • визуализация" from={{{a}}} durationInFrames={{{b-a}}} style={{{{zIndex:1}}}}>', '<div style={{position:"absolute",width:1080,height:fullScreenExplanation?1920:960,overflow:"hidden"}}>', '<Backdrop light={lightTheme}/>', f'<Interactive.Div name="Материал {i+1} • масштаб и ключи" durationInFrames={{{b-a}}} style={{{{position:"absolute",left:{full["left"]},top:fullScreenExplanation?{full["top"]}:{half["top"]},width:{STAGE_WIDTH},height:{STAGE_HEIGHT},scale:fullScreenExplanation?{full["scale"]}:{half["scale"]},translate:"0px 0px",opacity:1}}}}>', body, '</Interactive.Div></div></Sequence>']
-    lines += ['<div style={{position:"absolute",top:split?960:0,left:0,width:1080,height:split?960:1920,opacity:active&&fullScreenExplanation?0:1,overflow:"hidden"}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],{{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"}}),transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
+        lines += [f'<Sequence name="Объяснение {i+1} • визуализация" from={{{a}}} durationInFrames={{{b-a}}} style={{{{zIndex:1}}}}>', f'<div style={{{{position:"absolute",width:1080,height:fullScreenExplanation?1920:{cfg["splitCameraTop"]},overflow:"hidden"}}}}>', '<Backdrop light={lightTheme}/>', f'<Interactive.Div name="Материал {i+1} • масштаб и ключи" durationInFrames={{{b-a}}} style={{{{position:"absolute",left:{full["left"]},top:fullScreenExplanation?{full["top"]}:{half["top"]},width:{STAGE_WIDTH},height:{STAGE_HEIGHT},scale:fullScreenExplanation?{full["scale"]}:{half["scale"]},translate:"0px 0px",opacity:1}}}}>', body, '</Interactive.Div></div></Sequence>']
+    lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:active&&fullScreenExplanation?0:1,overflow:"hidden"}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],{{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"}}),transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
     for i, e in enumerate(edits):
         lines.append(f'<Video name="Видео {i+1} • исходник {e["sourceStart"]:.2f}с" src={{staticFile({json.dumps(prefix+source.name)})}} from={{{e["timelineFrame"]}}} trimBefore={{{round(e["sourceStart"]*fps)}}} durationInFrames={{{e["frames"]}}} muted objectFit="cover" style={{{{position:"absolute",...(split?CAMERA.split:CAMERA.full)}}}}/>')
     lines.append('</Interactive.Div></div>')
