@@ -11,32 +11,36 @@
 //      прямо сейчас. Как только акцентных пятен два, кадр перестаёт вести взгляд.
 // Красный и зелёный — не украшение: только «нельзя» и «получилось».
 
+// Палитра бренда автора — BRAND.md: тёплый коричневый #40372F, тауп #796858,
+// золотистый беж #C0A17B, кремовый #E7DCC9, зелёный #65705B, винный #7D1F32.
 export const dark = {
-  ground: "#0b0c0e",
-  surface: "rgba(255,255,255,.055)",
-  surfaceSolid: "#15171b",
-  line: "rgba(255,255,255,.09)",
-  lineStrong: "rgba(255,255,255,.16)",
-  grid: "rgba(180,200,227,.07)",
-  text: "#f2f4f7",
-  textSoft: "rgba(242,244,247,.56)",
-  textMuted: "rgba(242,244,247,.32)",
+  ground: "#1c1814",
+  surface: "rgba(231,220,201,.055)",
+  surfaceSolid: "#2a241f",
+  line: "rgba(231,220,201,.1)",
+  lineStrong: "rgba(231,220,201,.18)",
+  grid: "rgba(192,161,123,.07)",
+  text: "#f3ece1",
+  textSoft: "rgba(243,236,225,.58)",
+  textMuted: "rgba(243,236,225,.34)",
 } as const;
 
 export const light = {
-  ground: "#f4f5f7",
-  surface: "rgba(16,22,32,.04)",
-  surfaceSolid: "#ffffff",
-  line: "rgba(16,22,32,.1)",
-  lineStrong: "rgba(16,22,32,.18)",
-  grid: "rgba(68,101,139,.1)",
-  text: "#10151d",
-  textSoft: "rgba(16,21,29,.6)",
-  textMuted: "rgba(16,21,29,.38)",
+  ground: "#E7DCC9",
+  surface: "rgba(64,55,47,.05)",
+  surfaceSolid: "#f3ece1",
+  line: "rgba(64,55,47,.12)",
+  lineStrong: "rgba(64,55,47,.2)",
+  grid: "rgba(121,104,88,.12)",
+  text: "#40372F",
+  textSoft: "rgba(64,55,47,.66)",
+  textMuted: "rgba(64,55,47,.42)",
 } as const;
 
 /** Акцент один на ролик. Остальные — только по смыслу, не для красоты. */
-export const accent = "#2d8cff";
+export const accent = "#C0A17B";
+/** Винный — редкий сильный акцент бренда, не чаще раза за ролик. */
+export const accentStrong = "#7D1F32";
 export const positive = "#35c66b";
 export const negative = "#ff4d6d";
 

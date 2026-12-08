@@ -138,8 +138,8 @@ export const Pointer = ({ pressed = false, light = false }: { pressed?: boolean;
   <div style={{ position: "relative", filter: "drop-shadow(0 6px 14px rgba(0,0,0,.55))" }}>
     <MousePointer2
       size={52}
-      color={light ? "#10151d" : "#ffffff"}
-      fill={light ? "#10151d" : "#ffffff"}
+      color={light ? palette(true).text : "#ffffff"}
+      fill={light ? palette(true).text : "#ffffff"}
       strokeWidth={1}
     />
     {pressed ? (

@@ -30,8 +30,8 @@ export const Backdrop = ({ light = false, cell = 72 }: { light?: boolean; cell?:
           position: "absolute",
           inset: 0,
           background: light
-            ? "radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.9),transparent 62%)"
-            : "radial-gradient(ellipse at 50% 42%,rgba(120,160,215,.09),transparent 62%)",
+            ? "radial-gradient(ellipse at 50% 42%,rgba(243,236,225,.85),transparent 62%)"
+            : "radial-gradient(ellipse at 50% 42%,rgba(192,161,123,.1),transparent 62%)",
         }}
       />
     </>
