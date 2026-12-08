@@ -50,6 +50,8 @@
 | `src/Root.tsx`                                                                                      | список композиций шаблона                                        |
 | `src/MotionExamples.tsx`, `src/CarouselStory.tsx`, `src/PromptExamples.tsx`, `src/MontageStory.tsx` | готовые сцены, которые можно переиспользовать                    |
 | `src/StyleDemo.tsx`                                                                                 | демо двух стилей: `Style1-Split` и `Style2-Fullscreen`           |
+| `src/styles/motivation/`                                                                            | стиль «Мотивация»: голос за кадром + природная съёмка             |
+| `scripts/voiceover-tools.py`                                                                             | подготовка ролика в стиле «Мотивация»                             |
 | `src/ProjectGuides.tsx`                                                                             | сетка и безопасные зоны поверх кадра                             |
 | `scripts/import-video.py`                                                                           | импорт видео: распознавание речи, удаление пауз, субтитры        |
 | `scripts/apply-research.py`                                                                         | скачивание проверенных материалов и пересборка ролика со сценами |
@@ -182,6 +184,28 @@ Tahoma берётся из системы и не распространяетс
   (тихая синтезированная подложка).
 - `scripts/render-frames.cjs` принимает пропсы через `RENDER_PROPS` (JSON).
 - Шрифты (SIL OFL) в `public/fonts`: Montserrat, Playfair Display, Marck Script.
+
+## Стиль «Мотивация»
+
+Ваш голос за кадром, ваша природная съёмка, титры появляются по словам, вопросы
+крупнее, ключевые слова на бежевой плашке, 2–3 вставки «стоп-кадр с размытием +
+вопрос», «киношный» цвет, тихая фоновая музыка. Витрина — `Style-Motivation`.
+
+```
+python scripts/voiceover-tools.py clips  мой-ролик клипы/*.mov
+python scripts/voiceover-tools.py sheet  мой-ролик
+python scripts/voiceover-tools.py voice  мой-ролик озвучка.m4a --keep 0.8:79.5
+python scripts/voiceover-tools.py words  мой-ролик
+python scripts/voiceover-tools.py titles мой-ролик titles.txt
+python scripts/voiceover-tools.py music  мой-ролик --seconds 84.8
+```
+
+В `titles.txt` выделение пишется как `*слова*`, вопрос — `?` в начале строки,
+вставка со стоп-кадром — `!`. Титры набираются Qanelas, если положить файл
+шрифта в `public/fonts/Qanelas.ttf` (шрифт платный), иначе — Montserrat.
+Правила — `MONTAGE_RULES.md`, «Стиль „Мотивация“»; агенту достаточно сказать
+«сделай в стиле мотивация».
+
 
 ## Выбор стиля
 
