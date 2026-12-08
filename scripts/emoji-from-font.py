@@ -80,6 +80,13 @@ CHARACTERS = {
     "round_pushpin": "\U0001f4cd",
     "television": "\U0001f4fa",
     "thought_balloon": "\U0001f4ad",
+    "baby_bottle": "\U0001f37c",
+    "bouquet": "\U0001f490",
+    "deciduous_tree": "\U0001f333",
+    "luggage": "\U0001f9f3",
+    "sparkles": "\u2728",
+    "teddy_bear": "\U0001f9f8",
+    "wedding": "\U0001f492",
 }
 
 

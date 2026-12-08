@@ -120,7 +120,8 @@ def main():
             if bars:
                 problems.append(f"{t}: пустая полоса у камеры ({', '.join(bars)}) — видео не закрывает зону")
         if split:
-            box = graphic_box(img, camera_top - 5)
+            # Нижний край зоны графики, а не граница камеры: субтитр на границе — не графика.
+            box = graphic_box(img, int(profile.get("splitGraphicBottom", 900)) + 5)
             if box is None:
                 problems.append(f"{t}: в верхней половине нет графики")
             else:

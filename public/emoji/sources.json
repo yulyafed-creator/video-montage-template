@@ -18,9 +18,21 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "baby_bottle.png",
+    "size": "96x96",
+    "bytes": 8883,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "bell.png",
     "size": "96x96",
     "bytes": 11639,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "bouquet.png",
+    "size": "96x96",
+    "bytes": 16230,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
@@ -84,6 +96,12 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "deciduous_tree.png",
+    "size": "96x96",
+    "bytes": 14086,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "eyes.png",
     "size": "96x96",
     "bytes": 6795,
@@ -135,6 +153,12 @@
     "file": "light_bulb.png",
     "size": "96x96",
     "bytes": 6025,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "luggage.png",
+    "size": "96x96",
+    "bytes": 13553,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
@@ -210,9 +234,21 @@
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
+    "file": "sparkles.png",
+    "size": "96x96",
+    "bytes": 5470,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
     "file": "speech_balloon.png",
     "size": "96x96",
     "bytes": 4101,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "teddy_bear.png",
+    "size": "96x96",
+    "bytes": 13908,
     "source": "Apple Color Emoji © Apple Inc."
   },
   {
@@ -237,6 +273,12 @@
     "file": "warning.png",
     "size": "96x96",
     "bytes": 3847,
+    "source": "Apple Color Emoji © Apple Inc."
+  },
+  {
+    "file": "wedding.png",
+    "size": "96x96",
+    "bytes": 9635,
     "source": "Apple Color Emoji © Apple Inc."
   }
 ]

@@ -200,10 +200,16 @@ def frame_camera(face, source, frame, eyes, max_zoom):
             "zoom": round(scale / fill, 3), "faceX": round(left + scale * fx, 1), "eyesY": round(top + scale * ey, 1)}
 
 
-def stage_box(top, bottom, width=1080):
-    """Холст сцены 888x800, вписанный в зону [top, bottom] по центру."""
-    scale = min(1.0, (bottom - top) / STAGE_HEIGHT)
-    return {"left": round((width - STAGE_WIDTH) / 2), "top": round((top + bottom) / 2 - STAGE_HEIGHT / 2),
+def stage_box(top, bottom, width=1080, stage=(STAGE_WIDTH, STAGE_HEIGHT)):
+    """Холст сцены (по умолчанию 888x800), вписанный в зону [top, bottom] по центру.
+
+    Сцена может задать свой холст (`canvas` в scenes.json): широкий холст под
+    низкую зону графики 40/60 рисуется без уменьшения, а не сжимается в узкий
+    столбик посередине. Ширина ограничена безопасной рамкой (944 px).
+    """
+    sw, sh = stage
+    scale = min(1.0, (bottom - top) / sh, 944 / sw)
+    return {"left": round((width - sw) / 2), "top": round((top + bottom) / 2 - sh / 2),
             "scale": round(scale, 4)}
 
 
@@ -918,7 +924,8 @@ def main():
         a = max(0, round(c["startMs"] * fps / 1000)); b = min(total, max(a + 1, round(c["endMs"] * fps / 1000)))
         if caption_index == 0 and a <= math.ceil(fps * 0.12):
             a = 0
-        text = html.escape(c["text"])
+        # captionLowercase: авторское оформление без заглавных; captions.json хранит исходный текст.
+        text = html.escape(c["text"].lower() if cfg.get("captionLowercase") else c["text"])
         lines.append(f'<Interactive.Div name="{text}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:active&&fullScreenExplanation?1420:split?{cfg["splitCaptionY"]}:{cfg["captionY"]},translate:"-50% -50%",width:"max-content",maxWidth:850,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg["captionSize"]},lineHeight:1.1,color:{json.dumps(cfg["captionColor"])},textAlign:"center",background:{json.dumps(cfg["captionBackground"])},padding:{json.dumps(cfg["captionPadding"])},borderRadius:{cfg["captionRadius"]}}}}}>{text}</Interactive.Div>')
     lines += ['</Sequence>']
     for i, scene in enumerate(scenes):
@@ -931,8 +938,9 @@ def main():
             body = f'<{tag} src={{staticFile({json.dumps(scene["publicAsset"])})}}{muted} style={{{{width:"100%",height:"100%",objectFit:"contain"}}}}/>'
         # Холст сцены 888x800 вписан в зону графики по центру: в 50/50 — между
         # безопасной рамкой сверху и субтитром на границе половин.
-        full, half = stage_box(cfg["fullGraphicTop"], cfg["fullGraphicBottom"]), stage_box(cfg["splitGraphicTop"], cfg["splitGraphicBottom"])
-        lines += [f'<Sequence name="Объяснение {i+1} • визуализация" from={{{a}}} durationInFrames={{{b-a}}} style={{{{zIndex:1}}}}>', f'<div style={{{{position:"absolute",width:1080,height:fullScreenExplanation?1920:{cfg["splitCameraTop"]},overflow:"hidden"}}}}>', '<Backdrop light={lightTheme}/>', f'<Interactive.Div name="Материал {i+1} • масштаб и ключи" durationInFrames={{{b-a}}} style={{{{position:"absolute",left:{full["left"]},top:fullScreenExplanation?{full["top"]}:{half["top"]},width:{STAGE_WIDTH},height:{STAGE_HEIGHT},scale:fullScreenExplanation?{full["scale"]}:{half["scale"]},translate:"0px 0px",opacity:1}}}}>', body, '</Interactive.Div></div></Sequence>']
+        canvas = tuple(scene.get("canvas") or (STAGE_WIDTH, STAGE_HEIGHT))
+        full, half = stage_box(cfg["fullGraphicTop"], cfg["fullGraphicBottom"], stage=canvas), stage_box(cfg["splitGraphicTop"], cfg["splitGraphicBottom"], stage=canvas)
+        lines += [f'<Sequence name="Объяснение {i+1} • визуализация" from={{{a}}} durationInFrames={{{b-a}}} style={{{{zIndex:1}}}}>', f'<div style={{{{position:"absolute",width:1080,height:fullScreenExplanation?1920:{cfg["splitCameraTop"]},overflow:"hidden"}}}}>', '<Backdrop light={lightTheme}/>', f'<Interactive.Div name="Материал {i+1} • масштаб и ключи" durationInFrames={{{b-a}}} style={{{{position:"absolute",left:{full["left"]},top:fullScreenExplanation?{full["top"]}:{half["top"]},width:{canvas[0]},height:{canvas[1]},scale:fullScreenExplanation?{full["scale"]}:{half["scale"]},translate:"0px 0px",opacity:1}}}}>', body, '</Interactive.Div></div></Sequence>']
     lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:active&&fullScreenExplanation?0:1,overflow:"hidden"}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],{{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"}}),transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
     for i, e in enumerate(edits):
         lines.append(f'<Video name="Видео {i+1} • исходник {e["sourceStart"]:.2f}с" src={{staticFile({json.dumps(prefix+source.name)})}} from={{{e["timelineFrame"]}}} trimBefore={{{round(e["sourceStart"]*fps)}}} durationInFrames={{{e["frames"]}}} muted objectFit="cover" style={{{{position:"absolute",...(split?CAMERA.split:CAMERA.full)}}}}/>')
