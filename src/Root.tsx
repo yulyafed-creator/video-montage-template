@@ -7,6 +7,7 @@ import { ChipLibrary } from "./ChipLibrary";
 import { InterfaceScene } from "./InterfaceScene";
 import { ImportedCompositions } from "./generated/Registry";
 import { LocalCompositions } from "./local/Local";
+import { RitualCompositions } from "./ritual/Compositions";
 import "./index.css";
 
 // Композиции шаблона. Импортированные ролики живут в src/generated/Registry.tsx
@@ -84,5 +85,6 @@ export const RemotionRoot = () => (
     />
     <ImportedCompositions />
     <LocalCompositions />
+    <RitualCompositions />
   </>
 );
