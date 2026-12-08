@@ -1,6 +1,14 @@
 import { Composition } from "remotion";
 import { FPS, H, W } from "./tokens";
 import { PostCard } from "./PostCard";
+import {
+  Apatite,
+  Gift,
+  Lava,
+  Olivine,
+  RoseQuartz,
+  StoneOfWeek,
+} from "./reels/StoneDays";
 import { STONES_FRAMES, StonesReel } from "./reels/StonesReel";
 import { REQUEST_FRAMES, RequestReel } from "./reels/RequestReel";
 import { HANDMADE_FRAMES, HandmadeReel } from "./reels/HandmadeReel";
@@ -78,6 +86,42 @@ export const RitualCompositions = () => (
       id="Selesti-6-MessageOfWeek"
       component={MessageOfWeekReel}
       durationInFrames={WEEK_MSG_FRAMES}
+      {...common}
+    />
+    <Composition
+      id="Selesti-8-RoseQuartz"
+      component={RoseQuartz.C}
+      durationInFrames={RoseQuartz.total}
+      {...common}
+    />
+    <Composition
+      id="Selesti-9-Olivine"
+      component={Olivine.C}
+      durationInFrames={Olivine.total}
+      {...common}
+    />
+    <Composition
+      id="Selesti-10-Lava"
+      component={Lava.C}
+      durationInFrames={Lava.total}
+      {...common}
+    />
+    <Composition
+      id="Selesti-11-Apatite"
+      component={Apatite.C}
+      durationInFrames={Apatite.total}
+      {...common}
+    />
+    <Composition
+      id="Selesti-12-Gift"
+      component={Gift.C}
+      durationInFrames={Gift.total}
+      {...common}
+    />
+    <Composition
+      id="Selesti-13-StoneOfWeek"
+      component={StoneOfWeek.C}
+      durationInFrames={StoneOfWeek.total}
       {...common}
     />
   </>
