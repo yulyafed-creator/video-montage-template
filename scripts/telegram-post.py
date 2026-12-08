@@ -4,7 +4,8 @@
     python scripts/telegram-post.py next [--dry]     опубликовать следующий ролик из очереди
 
 Токен бота берётся из переменной окружения TELEGRAM_BOT_TOKEN и никуда не печатается.
-Очередь — docs/selesti-soul/reels-queue.json: [{"video": "...", "caption": "..."}].
+Очередь — docs/selesti-soul/reels-queue.json: [{"video": "...", "caption": "...", "date": "ГГГГ-ММ-ДД"}].
+Поле date необязательное: такой ролик выходит не раньше этой даты (по Москве).
 Опубликованные отмечаются в docs/selesti-soul/reels-posted.json (дата и id сообщения).
 """
 import datetime
@@ -73,7 +74,12 @@ def next_post(dry):
     if not todo:
         print("Очередь пуста: все ролики опубликованы.")
         return
-    item = todo[0]
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date().isoformat()
+    due = [q for q in todo if q.get("date", "") <= today]
+    if not due:
+        print(f"Сегодня публиковать нечего: ближайший ролик — {min(q['date'] for q in todo)}.")
+        return
+    item = due[0]
     video = DOCS / item["video"]
     print(f"Следующий: {item['video']} ({len(item['caption'])} знаков), осталось {len(todo)}")
     if dry:
