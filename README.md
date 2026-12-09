@@ -183,7 +183,7 @@ Tahoma берётся из системы и не распространяетс
   `voice`, `words`, `titles` (исправленный текст → время каждого слова), `music`
   (тихая синтезированная подложка).
 - `scripts/render-frames.cjs` принимает пропсы через `RENDER_PROPS` (JSON).
-- Шрифты (SIL OFL) в `public/fonts`: Montserrat, Playfair Display, Marck Script, Inter Bold 700 (`inter-*-700-normal.woff2`, @fontsource/inter 5.1.0, `Inter-OFL.txt`), Montserrat Bold (`Montserrat-Bold.ttf`, github.com/JulietaUla/Montserrat).
+- Шрифты (SIL OFL) в `public/fonts`: Montserrat, Playfair Display, Marck Script, Inter Bold 700 (`inter-*-700-normal.woff2`, @fontsource/inter 5.1.0, `Inter-OFL.txt`), Montserrat Bold (`Montserrat-Bold.ttf`, github.com/JulietaUla/Montserrat), Playfair Display 400 и курсив (`playfair-display-*-400-{normal,italic}.woff2`, @fontsource 5.1.0) — хук.
 
 ## Стиль «Мотивация»
 

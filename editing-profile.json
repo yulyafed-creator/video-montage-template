@@ -10,7 +10,7 @@
   "gluePrepositions": true,
   "captionFont": "Montserrat",
   "captionSize": 54,
-  "captionY": 1380,
+  "captionY": 1400,
   "splitCaptionY": 768,
   "splitCameraTop": 768,
   "captionBackground": "transparent",
@@ -62,9 +62,9 @@
   "fullGraphicTop": 300,
   "fullGraphicBottom": 1300,
   "fullCaptionY": 1420,
-  "hookY": 1235,
+  "hookY": 1225,
   "hookSplitY": 520,
-  "hookSize": 46,
+  "hookSize": 56,
   "faceEyesFull": 0.4,
   "faceEyesSplit": 0.42,
   "maxCameraZoomFull": 1.15,
@@ -79,10 +79,10 @@
   "hookPadding": "0",
   "captionMode": "author",
   "authorSizes": {
-    "small": 28,
-    "normal": 44,
-    "lead": 30,
-    "accent": 86
+    "small": 26,
+    "normal": 40,
+    "lead": 28,
+    "accent": 80
   },
   "typeFramesPerChar": 0,
   "jumpZoom": 1.12,
@@ -90,5 +90,7 @@
   "captionMaxChars": 20,
   "captionHoldMs": 400,
   "cinematicLook": true,
-  "captionReveal": "phrase"
+  "captionReveal": "phrase",
+  "hookStyle": "serif-corners",
+  "hookAccentSize": 66
 }
