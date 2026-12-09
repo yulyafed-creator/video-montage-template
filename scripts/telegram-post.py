@@ -8,8 +8,9 @@
 Расписание — docs/selesti-soul/schedule.json: [{"at": "ГГГГ-ММ-ДДTЧЧ:ММ" (Москва),
 "video": "reels/....mp4" или "image": "posts/....jpg", "caption": "..."}]. Подпись — до 1024 знаков.
 За один запуск выходит не больше одного поста: самый ранний из тех, чьё время уже наступило.
-Повторы отсекаются по публичной ленте канала: если текст поста уже есть в канале, он не
-публикуется снова. Пост выходит только в течение 8 часов после своего времени.
+Что уже вышло, скрипт определяет по публичной ленте канала: пост, чей текст уже есть в канале,
+не публикуется снова. Пропущенные посты (не старше 3 суток) догоняются при следующем запуске,
+не больше двух за раз. Если ленту прочитать не удалось, скрипт ничего не публикует.
 docs/selesti-soul/reels-posted.json — журнал для справки (только локальные запуски).
 """
 import datetime
@@ -76,49 +77,48 @@ def key(item):
     return item.get("video") or item.get("image")
 
 
-WINDOW_HOURS = 8  # пост выходит только в течение 8 часов после своего времени
+LOOKBACK_HOURS = 72  # догоняем пропущенные посты не старше 3 суток (лента канала их ещё показывает)
+MAX_PER_RUN = 2       # пропущенный пост + текущий
 
 
 def channel_texts():
-    """Тексты последних постов из публичной ленты канала (t.me/s/...)."""
+    """Тексты последних ~20 постов из публичной ленты канала (t.me/s/...).
+    Если ленту прочитать не удалось — останавливаемся: без проверки не публикуем."""
     import html as _html
     import re as _re
     url = f"https://t.me/s/{CHANNEL.lstrip('@')}"
-    page = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=40).read().decode("utf-8", "replace")
-    out = []
-    for m in _re.finditer(r'tgme_widget_message_text[^>]*>(.*?)</div>', page, _re.S):
-        out.append(_html.unescape(_re.sub(r"<[^>]+>", "", _re.sub(r"<br\s*/?>", "\n", m.group(1)))))
-    return out
+    try:
+        page = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+                                      timeout=40).read().decode("utf-8", "replace")
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"Не удалось прочитать ленту канала ({e}); ничего не публикую, следующий запуск догонит.")
+    texts = [_html.unescape(_re.sub(r"<[^>]+>", "", _re.sub(r"<br\s*/?>", "\n", m.group(1))))
+             for m in _re.finditer(r'tgme_widget_message_text[^>]*>(.*?)</div>', page, _re.S)]
+    if not texts:
+        sys.exit("Лента канала пустая или не распозналась; ничего не публикую, следующий запуск догонит.")
+    return texts
 
 
 def norm(text):
     return " ".join(text.split())[:60]
 
 
-def next_post(dry):
-    # Состояние не хранится в git: плановые сессии не могут в него писать.
-    # Повторы отсекаются по ленте канала, пропуски — окном WINDOW_HOURS.
+def pending(now_dt):
+    """Посты, чьё время наступило (за последние LOOKBACK_HOURS), которых ещё нет в канале."""
     queue = json.loads(QUEUE.read_text(encoding="utf-8"))
-    now_dt = datetime.datetime.now(MSK).replace(tzinfo=None)
     now = now_dt.strftime("%Y-%m-%dT%H:%M")
-    since = (now_dt - datetime.timedelta(hours=WINDOW_HOURS)).strftime("%Y-%m-%dT%H:%M")
+    since = (now_dt - datetime.timedelta(hours=LOOKBACK_HOURS)).strftime("%Y-%m-%dT%H:%M")
     later = sorted((q for q in queue if q["at"] > now), key=lambda q: q["at"])
     due = sorted((q for q in queue if since < q["at"] <= now), key=lambda q: q["at"])
     if due:
         published = {norm(t) for t in channel_texts()}
         due = [q for q in due if norm(q["caption"]) not in published]
-    if not due:
-        if later:
-            print(f"Сейчас публиковать нечего: ближайший пост — {later[0]['at']} ({key(later[0])}).")
-        else:
-            print("Очередь пуста: все посты опубликованы.")
-        return
-    item = due[0]
+    return due, later
+
+
+def publish(item):
     if len(item["caption"]) > 1024:
         sys.exit(f"Подпись длиннее 1024 знаков: {key(item)}")
-    print(f"Следующий: {key(item)} на {item['at']} ({len(item['caption'])} знаков), впереди ещё {len(later)}")
-    if dry:
-        return
     if item.get("video"):
         msg = api("sendVideo", {"chat_id": CHANNEL, "caption": item["caption"], "supports_streaming": "true",
                                 "width": "1080", "height": "1920"}, {"video": DOCS / item["video"]})
@@ -127,7 +127,30 @@ def next_post(dry):
     log = posted() + [{"video": key(item), "message_id": msg["message_id"],
                        "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}]
     POSTED.write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Опубликовано: https://t.me/{CHANNEL.lstrip('@')}/{msg['message_id']}")
+    print(f"Опубликовано: {key(item)} (по плану {item['at']}) → https://t.me/{CHANNEL.lstrip('@')}/{msg['message_id']}")
+
+
+def next_post(dry):
+    # Состояние не хранится в git: плановые сессии не могут в него писать.
+    # Что уже вышло — определяется по ленте канала; пропущенное догоняется.
+    now_dt = datetime.datetime.now(MSK).replace(tzinfo=None)
+    due, later = pending(now_dt)
+    if not due:
+        if later:
+            print(f"Сейчас публиковать нечего: ближайший пост — {later[0]['at']} ({key(later[0])}).")
+        else:
+            print("Очередь пуста: все посты опубликованы.")
+        return
+    batch = due[:MAX_PER_RUN]
+    for item in batch:
+        print(f"К публикации: {key(item)} по плану {item['at']} ({len(item['caption'])} знаков)")
+    if len(due) > len(batch):
+        print(f"Ещё {len(due) - len(batch)} пропущенных догонит следующий запуск.")
+    if dry:
+        return
+    for item in batch:
+        publish(item)
+    print(f"Впереди по расписанию: {len(later)}")
 
 
 def show():
