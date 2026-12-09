@@ -918,12 +918,49 @@ def main():
         # слово даже при captionWords=1 («по человеку», «в белом»). Пауза
         # длиннее 0,25 с и знак препинания всё равно закрывают субтитр.
         hold = cfg.get("gluePrepositions", False) and w["word"].lower() in PREPOSITIONS and len(group) < 2
-        if (len(group) >= cfg["captionWords"] and not hold) or gap or (len(group) == 1 and next_glue) or re.search(r"[.!?,:;]$", w["word"]):
-            captions.append({"text": " ".join(x["word"] for x in group), "startMs": round(group[0]["start"] * 1000), "endMs": round(w["end"] * 1000), "timestampMs": None, "confidence": None})
+        # captionMaxChars: следующее слово не влезает в строку — закрыть субтитр.
+        too_long = i + 1 < len(mapped) and len(" ".join(x["word"] for x in group)) + 1 + len(mapped[i + 1]["word"]) > cfg.get("captionMaxChars", 999)
+        next_special = author and i + 1 < len(mapped) and (mapped[i + 1].get("lead") or mapped[i + 1].get("accent"))
+        glue_single = (len(group) == 1 and next_glue) and cfg["captionWords"] == 1
+        if (len(group) >= cfg["captionWords"] and not hold) or gap or glue_single or too_long or next_special or re.search(r"[.!?,:;]$", w["word"]):
+            captions.append({"text": " ".join(x["word"] for x in group), "words": [[x["word"], round(x["start"] * 1000)] for x in group], "startMs": round(group[0]["start"] * 1000), "endMs": round(w["end"] * 1000), "timestampMs": None, "confidence": None})
             group = []
     if author:
+        # Фраза не кончается предлогом или союзом («сериалы по | вечерам»): он уходит в следующую.
+        tail_words = PREPOSITIONS | {"и", "а", "но", "как", "что"}
+        bare = lambda t: re.sub(r"[^\w-]", "", t.lower())
+        for prev, nxt in zip(captions, captions[1:]):
+            pw, nw = prev.get("words"), nxt.get("words")
+            if pw and len(pw) > 1 and nw and not nxt.get("kind") and bare(pw[-1][0]) in tail_words and not re.search(r"[.!?,:;]$", pw[-1][0]):
+                moved = pw.pop()
+                nw.insert(0, moved)
+                prev["text"] = " ".join(t for t, _ in pw)
+                nxt["text"] = " ".join(t for t, _ in nw)
+                nxt["startMs"] = moved[1]
+                prev["endMs"] = min(prev["endMs"], moved[1])
+        # Одиночка короче 0,3 с не мелькает отдельно: перед акцентом она уходит в
+        # подводку, иначе присоединяется к предыдущей фразе.
+        merged = []
+        for i, c in enumerate(captions):
+            short = c.get("words") and len(c["words"]) == 1 and c["endMs"] - c["startMs"] < 300
+            nxt = captions[i + 1] if i + 1 < len(captions) else None
+            if short and nxt and nxt.get("kind") == "accent":
+                nxt["lead"] = (c["text"] + " " + nxt["lead"]).strip()
+                nxt["startMs"] = c["startMs"]
+                continue
+            if short and merged and merged[-1].get("words") and merged[-1].get("kind") is None and len(merged[-1]["words"]) < 4:
+                merged[-1]["words"].append(c["words"][0])
+                merged[-1]["text"] += " " + c["text"]
+                merged[-1]["endMs"] = c["endMs"]
+                continue
+            merged.append(c)
+        captions = merged
         for c in captions:
             c.setdefault("kind", "small" if re.sub(r"[^\w-]", "", c["text"].lower()) in AUTHOR_SMALL_WORDS else "normal")
+        # Субтитр держится до начала следующего, если пауза короткая: фраза не мигает.
+        for prev, nxt in zip(captions, captions[1:]):
+            if nxt["startMs"] - prev["endMs"] <= cfg.get("captionHoldMs", 400):
+                prev["endMs"] = nxt["startMs"]
             # Время на соседних субтитрах не пересекается: акцент с подводкой мог начаться раньше конца предыдущего.
         captions.sort(key=lambda c: c["startMs"])
         for prev, nxt in zip(captions, captions[1:]):
@@ -976,7 +1013,7 @@ def main():
         shutil.copy2(asset, folder / filename)
         scene['publicAsset'] = prefix + filename
     split_expression = ' || '.join(f'(frame>={round(s["start"]*fps)} && frame<{round(s["end"]*fps)})' for s in scenes) or 'false'
-    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *(["import {TypeOn} from '../styles/author/TypeOn';"] if cfg.get("captionMode") == "author" else []), *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
+    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *(["import {TypeOn, WordsOn} from '../styles/author/TypeOn';"] if cfg.get("captionMode") == "author" else []), *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
         # Возврат камеры после полноэкранной графики — проявление за 6 кадров, без вспышки.
         "const back=Math.min(1," + ",".join([f"frame>={round(s['end']*fps)}&&frame<{round(s['end']*fps)+6}?(frame-{round(s['end']*fps)}+1)/6:1" for s in scenes] or ["1"]) + ");", f"return <AbsoluteFill showInTimeline={{false}} style={{{{background:'#111',fontFamily:{json.dumps(cfg['textFont'])}}}}}>", f'<Sequence name="Субтитры • раскрыть" durationInFrames={{{total}}} style={{{{zIndex:2}}}}>']
     for caption_index, c in enumerate(captions):
@@ -993,7 +1030,11 @@ def main():
             speed = cfg.get("typeFramesPerChar", 1.5)
             type_frames = lambda t: max(1, min(round(len(t) * speed), max(1, (b - a) - 2)))
             top = f'active&&fullScreenExplanation?{cfg.get("fullCaptionY", 1420)}:split?{cfg["splitCaptionY"]}:{cfg["captionY"]}'
-            body = (f'<div style={{{{fontSize:{sizes["lead"]}}}}}><TypeOn text="{lead}" frames={{{type_frames(lead)}}}/></div>' if lead else "") + f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1}}}}><TypeOn text="{word}" frames={{{type_frames(word)}}}/></div>'
+            if c.get("words") and len(c["words"]) > 1:
+                items = ",".join(f'["{clean(t)}",{max(0, round(ms * fps / 1000) - a)}]' for t, ms in c["words"])
+                body = f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1.1}}}}><WordsOn items={{[{items}]}} perChar={{{speed}}}/></div>'
+            else:
+                body = (f'<div style={{{{fontSize:{sizes["lead"]}}}}}><TypeOn text="{lead}" frames={{{type_frames(lead)}}}/></div>' if lead else "") + f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1}}}}><TypeOn text="{word}" frames={{{type_frames(word)}}}/></div>'
             lines.append(f'<Interactive.Div name="{(lead + " / " if lead else "") + word}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:{top},translate:"-50% -50%",width:"max-content",maxWidth:900,fontFamily:{json.dumps(cfg["captionFont"])},fontWeight:{cfg.get("captionWeight", 700)},textShadow:{json.dumps(cfg.get("captionShadow", "none"))},lineHeight:1.15,color:{json.dumps(cfg["captionColor"])},textAlign:"center"}}}}>{body}</Interactive.Div>')
             continue
         lines.append(f'<Interactive.Div name="{text}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:active&&fullScreenExplanation?{cfg.get("fullCaptionY", 1420)}:split?{cfg["splitCaptionY"]}:{cfg["captionY"]},translate:"-50% -50%",width:"max-content",maxWidth:850,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg["captionSize"]},fontWeight:{cfg.get("captionWeight", 400)},textShadow:{json.dumps(cfg.get("captionShadow", "none"))},lineHeight:1.1,color:{json.dumps(cfg["captionColor"])},textAlign:"center",background:{json.dumps(cfg["captionBackground"])},padding:{json.dumps(cfg["captionPadding"])},borderRadius:{cfg["captionRadius"]}}}}}>{text}</Interactive.Div>')
