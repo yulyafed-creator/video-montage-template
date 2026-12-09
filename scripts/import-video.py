@@ -1040,7 +1040,7 @@ def main():
             shutil.copy2(src, folder / name)
             w, h = [int(x) for x in subprocess.run([args.ffprobe, "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout.strip().split(",")[:2]]
             # Ширина рамки по форме картинки: вертикальная уже, широкая шире — центр и высота в кадре одинаковые.
-            width = 470 if h > w * 1.3 else 620 if h > w * 0.85 else 860
+            width = 420 if h > w * 1.9 else 470 if h > w * 1.3 else 620 if h > w * 0.85 else 860
             memes.append({**m, "asset": prefix + name, "width": width})
     scenes = json.loads(args.scenes.read_text(encoding="utf-8-sig")) if args.scenes else []
     previous_end = 0
