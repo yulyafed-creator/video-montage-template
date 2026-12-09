@@ -1,7 +1,8 @@
 import { useCurrentFrame } from "remotion";
 
 // Субтитры в манере роликов автора: слово печатается по буквам, как будто его
-// набирают, — «б» → «бы» → «было». Текст передаётся целиком (виден и правится
+// набирают, — «б» → «бы» → «было». При typeFramesPerChar 0 слово появляется
+// целиком (так автор выбрала для роликов с 10.12.2026). Текст передаётся целиком (виден и правится
 // в Studio), а на экране — уже набранная часть. Кадры считаются от появления
 // субтитра: узел Interactive.Div — это Sequence.
 
@@ -24,7 +25,7 @@ export const WordsOn = ({ items, perChar }: { items: [string, number][]; perChar
       {shown.map(([word, at], i) => (
         <span key={i}>
           {i ? " " : ""}
-          {word.slice(0, Math.min(word.length, Math.floor((frame - at + 1) / perChar) + 1))}
+          {perChar <= 0 ? word : word.slice(0, Math.min(word.length, Math.floor((frame - at + 1) / perChar) + 1))}
         </span>
       ))}
     </>

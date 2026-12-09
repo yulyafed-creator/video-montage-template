@@ -74,7 +74,7 @@
   "keepTailToEndSeconds": 0.6,
   "wordInnerSilenceSeconds": 0.25,
   "captionWeight": 700,
-  "captionShadow": "0 1px 6px rgba(0,0,0,.45)",
+  "captionShadow": "0 2px 12px rgba(0,0,0,.75), 0 0 4px rgba(0,0,0,.7)",
   "hookWeight": 700,
   "hookPadding": "0",
   "captionMode": "author",
@@ -84,9 +84,10 @@
     "lead": 30,
     "accent": 86
   },
-  "typeFramesPerChar": 1.5,
+  "typeFramesPerChar": 0,
   "jumpZoom": 1.12,
   "jumpZoomGapSeconds": 0.3,
   "captionMaxChars": 20,
-  "captionHoldMs": 400
+  "captionHoldMs": 400,
+  "cinematicLook": true
 }
