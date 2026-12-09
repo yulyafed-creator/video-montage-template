@@ -1,7 +1,7 @@
 [
-  {"start": 10.10, "end": 11.40, "file": "../../incoming/memes/dog-candle.jpg", "name": "Коллеги, подсвечу моментик"},
-  {"start": 13.70, "end": 15.00, "file": "../../incoming/memes/cat-pilot.jpg", "name": "сводка по жизни: я снова в строю"},
-  {"start": 23.40, "end": 24.80, "file": "../../incoming/memes/sheep-sky.jpg", "name": "и что теперь, обосраться что ли?"},
-  {"start": 29.49, "end": 30.90, "file": "../../incoming/memes/cat-hide.jpg", "name": "Спрячьте меня от всей этой суеты"},
-  {"start": 33.83, "end": 35.13, "file": "../../incoming/memes/duck-started.jpg", "name": "я не готов, но я начал"}
+  {"start": 10.10, "end": 12.60, "file": "../../incoming/memes/dog-candle.jpg", "name": "Коллеги, подсвечу моментик"},
+  {"start": 13.70, "end": 16.20, "file": "../../incoming/memes/cat-pilot.jpg", "name": "сводка по жизни: я снова в строю"},
+  {"start": 22.90, "end": 25.40, "file": "../../incoming/memes/sheep-sky-crop.jpg", "name": "и что теперь, обосраться что ли?"},
+  {"start": 28.90, "end": 31.40, "file": "../../incoming/memes/cat-hide.jpg", "name": "Спрячьте меня от всей этой суеты"},
+  {"start": 33.30, "end": 35.80, "file": "../../incoming/memes/duck-started.jpg", "name": "я не готов, но я начал"}
 ]
