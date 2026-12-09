@@ -29,6 +29,12 @@ python scripts/import-video.py IMG_2993-h264.mp4 --transcript reels/skuchaesh/wo
 # 4. Третья версия — без иллюстраций: лицо, хук-вопрос на 5 с, субтитры
 python scripts/import-video.py IMG_2993-h264.mp4 --transcript reels/skuchaesh/words-corrected.json \
   --cinematic --hook "скучаешь по человеку, / с которым тебе было плохо?" --hook-until 5.3
+
+# 5. Пятая версия — как ролики автора на ~200 просмотров: печать по буквам,
+#    акценты («ты / СКУЧАЕШЬ», «выбирать / СЕБЯ») из words-author.json,
+#    хук только на первой фразе, естественный цвет
+python scripts/import-video.py IMG_2993-h264.mp4 --transcript reels/skuchaesh/words-author.json \
+  --hook "скучать по человеку, / с кем было плохо.. / нормально ли?" --hook-until 3.4
 ```
 
 Остальное — громкость −16 LUFS, субтитры строчными на бежевой подложке, 40/60 —

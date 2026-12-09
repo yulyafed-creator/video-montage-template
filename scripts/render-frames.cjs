@@ -31,6 +31,9 @@ if (!id || !outDir || !frames.length) {
     await renderStill({ serveUrl, composition, frame, output, inputProps, browserExecutable });
     console.log(output);
   }
+  // Сборка — копия всего public во временной папке (с проектами это гигабайты).
+  // Не удалять её — значит за несколько проверок забить диск.
+  fs.rmSync(serveUrl, { recursive: true, force: true });
 })().catch((e) => {
   console.error(e.message || e);
   process.exit(1);

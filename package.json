@@ -34,6 +34,7 @@
     "postinstall": "node scripts/ensure-generated.cjs && node scripts/fix-studio-shortcuts.cjs"
   },
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./src/project-fonts.ts"
   ]
 }
