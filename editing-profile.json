@@ -89,5 +89,6 @@
   "jumpZoomGapSeconds": 0.3,
   "captionMaxChars": 20,
   "captionHoldMs": 400,
-  "cinematicLook": true
+  "cinematicLook": true,
+  "captionReveal": "phrase"
 }

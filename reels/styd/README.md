@@ -21,12 +21,13 @@
 ffmpeg -i IMG_3001.mov -map 0:v:0 -map 0:a:0 -c:v libx264 -preset medium -crf 17 \
   -pix_fmt yuv420p -c:a copy -movflags +faststart IMG_3001-h264.mp4
 python scripts/import-video.py IMG_3001-h264.mp4 --transcript reels/styd/words-author.json \
+  --keep reels/styd/keep.json \
   --hook "главный навык, / чтобы получить всё, / что ты хочешь" --hook-until 5.0
 ```
 
 Субтитры, тень, киношный вид, громкость −16 LUFS — из `editing-profile.json` (версия 18).
 
-## Открыто
+## Вырезано
 
-- 8,5–9,2 с смонтированной шкалы (между «работы мечты» и «любого») — нераспознанный
-  звук оставлен. Если это «э-э» или оговорка — убрать через `--keep` после прослушивания.
+`keep.json` — нарезка вручную: убраны оговорка 8,80–9,62 с исходника (между «работы
+мечты» и «любого») и слышный вдох 7,70–7,90 с.

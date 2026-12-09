@@ -1030,7 +1030,11 @@ def main():
             speed = cfg.get("typeFramesPerChar", 1.5)
             type_frames = lambda t: max(1, min(round(len(t) * speed), max(1, (b - a) - 2)))
             top = f'active&&fullScreenExplanation?{cfg.get("fullCaptionY", 1420)}:split?{cfg["splitCaptionY"]}:{cfg["captionY"]}'
-            if c.get("words") and len(c["words"]) > 1:
+            if c.get("words") and len(c["words"]) > 1 and cfg.get("captionReveal") == "phrase":
+                # Фраза появляется сразу целиком и держится, пока звучит: при наборе по словам
+                # автор видела «от» → «от этого» → «от этого чувства» как повтор слов.
+                body = f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1.1}}}}>{clean(c["text"])}</div>'
+            elif c.get("words") and len(c["words"]) > 1:
                 items = ",".join(f'["{clean(t)}",{max(0, round(ms * fps / 1000) - a)}]' for t, ms in c["words"])
                 body = f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1.1}}}}><WordsOn items={{[{items}]}} perChar={{{speed}}}/></div>'
             else:
