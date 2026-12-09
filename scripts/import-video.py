@@ -746,6 +746,8 @@ def main():
     ap.add_argument("--transcript", type=Path, help="Reuse word-level JSON: [{start,end,word}]")
     ap.add_argument("--keep", type=Path, help="Manual source intervals [[start,end],...]; restores or changes cuts")
     ap.add_argument("--scenes", type=Path, help="Visual scenes in edited timeline: [{start,end,asset}]")
+    ap.add_argument("--hook", help="Хук-заголовок крупно на первые секунды, например «скучаешь по человеку…?»")
+    ap.add_argument("--hook-until", type=float, default=3.0, help="До какой секунды смонтированного ролика держать хук (по умолчанию 3)")
     ap.add_argument("--cinematic", action="store_true", help="Киношный вид: цвет камеры, виньетка, зерно (src/styles/cinematic)")
     ap.add_argument("--fullscreen", action="store_true", help="Стиль 2: сцены на весь экран вместо камеры (fullScreenExplanation)")
     ap.add_argument("--fresh", action="store_true", help="Ignore an exact-source reviewed preset and regenerate the draft")
@@ -982,6 +984,13 @@ def main():
     lines.append('</Interactive.Div></div>')
     for i, e in enumerate(edits):
         lines.append(f'<Audio name="Голос {i+1}" src={{staticFile({json.dumps(prefix+"voice-edited.wav")})}} from={{{e["timelineFrame"]}}} trimBefore={{{e["timelineFrame"]}}} durationInFrames={{{e["frames"]}}} volume={{1}}/>')
+    if args.hook:
+        # Хук-заголовок: крупный вопрос в начале, над пословными субтитрами.
+        # Отдельный редактируемый узел — текст и тайминг правятся в Studio.
+        # « / » — перенос строки по смыслу, чтобы предлог не повис в конце строки.
+        hook = "<br/>".join(html.escape(part.strip()) for part in (args.hook.lower() if cfg.get("captionLowercase") else args.hook).split(" / "))
+        until = max(1, min(total, round(args.hook_until * fps)))
+        lines.append(f'<Interactive.Div name="Хук • {html.escape(args.hook.replace(' / ', ' '))}" from={{0}} durationInFrames={{{until}}} style={{{{position:"absolute",zIndex:3,left:"50%",top:split?{cfg.get("hookSplitY", 520)}:{cfg.get("hookY", 1150)},translate:"-50% -50%",width:"max-content",maxWidth:900,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg.get("hookSize", 64)},fontWeight:700,lineHeight:1.15,color:{json.dumps(cfg["captionColor"])},textAlign:"center",background:{json.dumps(cfg["captionBackground"])},padding:"22px 30px",borderRadius:{cfg["captionRadius"]}}}}}>{hook}</Interactive.Div>')
     if cfg.get("cinematicLook"):
         # Виньетка и зерно над камерой и сценами, под субтитрами (у субтитров zIndex 2).
         lines.append(f'<Sequence name="Киношный вид • виньетка и зерно" durationInFrames={{{total}}} style={{{{zIndex:1,pointerEvents:"none"}}}}><CinematicOverlay/></Sequence>')
