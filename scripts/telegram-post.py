@@ -8,7 +8,9 @@
 Расписание — docs/selesti-soul/schedule.json: [{"at": "ГГГГ-ММ-ДДTЧЧ:ММ" (Москва),
 "video": "reels/....mp4" или "image": "posts/....jpg", "caption": "..."}]. Подпись — до 1024 знаков.
 За один запуск выходит не больше одного поста: самый ранний из тех, чьё время уже наступило.
-Опубликованные отмечаются в docs/selesti-soul/reels-posted.json.
+Повторы отсекаются по публичной ленте канала: если текст поста уже есть в канале, он не
+публикуется снова. Пост выходит только в течение 8 часов после своего времени.
+docs/selesti-soul/reels-posted.json — журнал для справки (только локальные запуски).
 """
 import datetime
 import json
@@ -74,22 +76,47 @@ def key(item):
     return item.get("video") or item.get("image")
 
 
+WINDOW_HOURS = 8  # пост выходит только в течение 8 часов после своего времени
+
+
+def channel_texts():
+    """Тексты последних постов из публичной ленты канала (t.me/s/...)."""
+    import html as _html
+    import re as _re
+    url = f"https://t.me/s/{CHANNEL.lstrip('@')}"
+    page = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=40).read().decode("utf-8", "replace")
+    out = []
+    for m in _re.finditer(r'tgme_widget_message_text[^>]*>(.*?)</div>', page, _re.S):
+        out.append(_html.unescape(_re.sub(r"<[^>]+>", "", _re.sub(r"<br\s*/?>", "\n", m.group(1)))))
+    return out
+
+
+def norm(text):
+    return " ".join(text.split())[:60]
+
+
 def next_post(dry):
+    # Состояние не хранится в git: плановые сессии не могут в него писать.
+    # Повторы отсекаются по ленте канала, пропуски — окном WINDOW_HOURS.
     queue = json.loads(QUEUE.read_text(encoding="utf-8"))
-    done = {p["video"] for p in posted()}
-    todo = sorted((q for q in queue if key(q) not in done), key=lambda q: q["at"])
-    if not todo:
-        print("Очередь пуста: все посты опубликованы.")
-        return
-    now = datetime.datetime.now(MSK).strftime("%Y-%m-%dT%H:%M")
-    due = [q for q in todo if q["at"] <= now]
+    now_dt = datetime.datetime.now(MSK).replace(tzinfo=None)
+    now = now_dt.strftime("%Y-%m-%dT%H:%M")
+    since = (now_dt - datetime.timedelta(hours=WINDOW_HOURS)).strftime("%Y-%m-%dT%H:%M")
+    later = sorted((q for q in queue if q["at"] > now), key=lambda q: q["at"])
+    due = sorted((q for q in queue if since < q["at"] <= now), key=lambda q: q["at"])
+    if due:
+        published = {norm(t) for t in channel_texts()}
+        due = [q for q in due if norm(q["caption"]) not in published]
     if not due:
-        print(f"Сейчас публиковать нечего: ближайший пост — {todo[0]['at']} ({key(todo[0])}).")
+        if later:
+            print(f"Сейчас публиковать нечего: ближайший пост — {later[0]['at']} ({key(later[0])}).")
+        else:
+            print("Очередь пуста: все посты опубликованы.")
         return
     item = due[0]
     if len(item["caption"]) > 1024:
         sys.exit(f"Подпись длиннее 1024 знаков: {key(item)}")
-    print(f"Следующий: {key(item)} на {item['at']} ({len(item['caption'])} знаков), осталось {len(todo)}")
+    print(f"Следующий: {key(item)} на {item['at']} ({len(item['caption'])} знаков), впереди ещё {len(later)}")
     if dry:
         return
     if item.get("video"):
