@@ -796,6 +796,7 @@ def main():
     ap.add_argument("--transcript", type=Path, help="Reuse word-level JSON: [{start,end,word}]")
     ap.add_argument("--keep", type=Path, help="Manual source intervals [[start,end],...]; restores or changes cuts")
     ap.add_argument("--scenes", type=Path, help="Visual scenes in edited timeline: [{start,end,asset}]")
+    ap.add_argument("--memes", type=Path, help="Мемы по центру в бежевой рамке: [{start,end,file}] на смонтированной шкале")
     ap.add_argument("--hook", help="Хук-заголовок крупно на первые секунды, например «скучаешь по человеку…?»")
     ap.add_argument("--hook-until", type=float, default=3.0, help="До какой секунды смонтированного ролика держать хук (по умолчанию 3)")
     ap.add_argument("--cinematic", action="store_true", help="Киношный вид: цвет камеры, виньетка, зерно (src/styles/cinematic)")
@@ -1031,6 +1032,16 @@ def main():
     if cfg.get("voiceLoudness"):
         normalize_loudness(args.ffmpeg, folder / "voice-edited.wav", cfg["voiceLoudness"], cfg.get("voicePeak", -1.5))
     prefix = f"projects/{ident}/"
+    memes = []
+    if args.memes:
+        for i, m in enumerate(json.loads(args.memes.read_text(encoding="utf-8-sig"))):
+            src = (args.memes.parent / m["file"]) if not Path(m["file"]).is_absolute() else Path(m["file"])
+            name = f"meme-{i + 1}{src.suffix.lower()}"
+            shutil.copy2(src, folder / name)
+            w, h = [int(x) for x in subprocess.run([args.ffprobe, "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout.strip().split(",")[:2]]
+            # Ширина рамки по форме картинки: вертикальная уже, широкая шире — центр и высота в кадре одинаковые.
+            width = 470 if h > w * 1.3 else 620 if h > w * 0.85 else 860
+            memes.append({**m, "asset": prefix + name, "width": width})
     scenes = json.loads(args.scenes.read_text(encoding="utf-8-sig")) if args.scenes else []
     previous_end = 0
     for i, scene in enumerate(sorted(scenes, key=lambda s: s['start'])):
@@ -1061,8 +1072,10 @@ def main():
         scene['publicAsset'] = prefix + filename
     split_expression = ' || '.join(f'(frame>={round(s["start"]*fps)} && frame<{round(s["end"]*fps)})' for s in scenes) or 'false'
     camera_scale = camera_motion(cfg, captions, fps, total)
-    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *([("import {TypeOn} from '../styles/author/TypeOn';" if cfg.get("captionReveal") == "phrase" else "import {TypeOn, WordsOn} from '../styles/author/TypeOn';")] if cfg.get("captionMode") == "author" else []), *(["import {HookTitle} from '../styles/author/HookTitle';"] if args.hook and cfg.get("hookStyle") == "serif-corners" else []), *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
+    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *(["import {MemeCard} from '../styles/author/MemeCard';"] if args.memes else []), *([("import {TypeOn} from '../styles/author/TypeOn';" if cfg.get("captionReveal") == "phrase" else "import {TypeOn, WordsOn} from '../styles/author/TypeOn';")] if cfg.get("captionMode") == "author" else []), *(["import {HookTitle} from '../styles/author/HookTitle';"] if args.hook and cfg.get("hookStyle") == "serif-corners" else []), *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
         # Возврат камеры после полноэкранной графики — проявление за 6 кадров, без вспышки.
+        # Доля «паузы на мем» 0…1: размытие кадра нарастает и спадает за 6 кадров вместе с карточкой.
+        "const meme=Math.max(0," + ",".join(f"Math.min(1,(frame-{round(m['start']*fps)})/6,({round(m['end']*fps)}-frame)/6)" for m in memes) + ");",
         "const back=Math.min(1," + ",".join([f"frame>={round(s['end']*fps)}&&frame<{round(s['end']*fps)+6}?(frame-{round(s['end']*fps)}+1)/6:1" for s in scenes] or ["1"]) + ");", f"return <AbsoluteFill showInTimeline={{false}} style={{{{background:'#111',fontFamily:{json.dumps(cfg['textFont'])}}}}}>", f'<Sequence name="Субтитры • раскрыть" durationInFrames={{{total}}} style={{{{zIndex:2}}}}>']
     for caption_index, c in enumerate(captions):
         a = max(0, round(c["startMs"] * fps / 1000)); b = min(total, max(a + 1, round(c["endMs"] * fps / 1000)))
@@ -1109,7 +1122,7 @@ def main():
         if scene.get("component") and scene.get("fullCanvas"):
             body = f'<{scene["component"]} layout={{fullScreenExplanation?"tall":"wide"}}/>'
         lines += [f'<Sequence name="Объяснение {i+1} • визуализация" from={{{a}}} durationInFrames={{{b-a}}} style={{{{zIndex:1}}}}>', f'<div style={{{{position:"absolute",width:1080,height:fullScreenExplanation?1920:{cfg["splitCameraTop"]},overflow:"hidden"}}}}>', '<Backdrop light={lightTheme}/>', f'<Interactive.Div name="Материал {i+1} • масштаб и ключи" durationInFrames={{{b-a}}} style={{{{position:"absolute",left:{full["left"]},top:fullScreenExplanation?{full["top"]}:{half["top"]},width:fullScreenExplanation?{tall[0]}:{canvas[0]},height:fullScreenExplanation?{tall[1]}:{canvas[1]},scale:fullScreenExplanation?{full["scale"]}:{half["scale"]},translate:"0px 0px",opacity:1}}}}>', body, '</Interactive.Div></div></Sequence>']
-    lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:fullScreenExplanation?(active?0:back):1,overflow:"hidden"{',filter:CINEMATIC_GRADE' if cfg.get('cinematicLook') else ''}}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:{camera_scale},transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
+    lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:fullScreenExplanation?(active?0:back):1,overflow:"hidden",filter:{('CINEMATIC_GRADE+' if cfg.get('cinematicLook') else '') + '(meme>0?` blur(${28*meme}px) brightness(${1-0.45*meme}) saturate(${1-0.2*meme})`:"")'}}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:{camera_scale},transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
     # jumpZoom: на склейке после паузы между фразами кадр чуть приближается или
     # возвращается — говорящая голова не стоит одним планом весь ролик.
     zoomed, zooms = False, []
@@ -1137,6 +1150,9 @@ def main():
         hook = "<br/>".join(html.escape(part.strip()) for part in (args.hook.lower() if cfg.get("captionLowercase") else args.hook).split(" / "))
         until = max(1, min(total, round(args.hook_until * fps)))
         lines.append(f'<Interactive.Div name="Хук • {html.escape(args.hook.replace(' / ', ' '))}" from={{0}} durationInFrames={{{until}}} style={{{{position:"absolute",zIndex:3,left:"50%",top:split?{cfg.get("hookSplitY", 520)}:{cfg.get("hookY", 1150)},translate:"-50% -50%",width:"max-content",maxWidth:900,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg.get("hookSize", 64)},fontWeight:{cfg.get("hookWeight", 700)},textShadow:{json.dumps(cfg.get("captionShadow", "none"))},lineHeight:1.15,color:{json.dumps(cfg["captionColor"])},textAlign:"center",background:{json.dumps(cfg["captionBackground"])},padding:{json.dumps(cfg.get("hookPadding", "22px 30px"))},borderRadius:{cfg["captionRadius"]}}}}}>{hook}</Interactive.Div>')
+    for i, m in enumerate(memes):
+        a, b = round(m["start"] * fps), round(m["end"] * fps)
+        lines.append(f'<Sequence name="Мем {i + 1} • {html.escape(m.get("name", m["file"]))}" from={{{a}}} durationInFrames={{{b - a}}} style={{{{zIndex:1}}}}><MemeCard src="{m["asset"]}" width={{{m["width"]}}}/></Sequence>')
     if cfg.get("cinematicLook"):
         # Виньетка и зерно над камерой и сценами, под субтитрами (у субтитров zIndex 2).
         lines.append(f'<Sequence name="Киношный вид • виньетка и зерно" durationInFrames={{{total}}} style={{{{zIndex:1,pointerEvents:"none"}}}}><CinematicOverlay/></Sequence>')

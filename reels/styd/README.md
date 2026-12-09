@@ -21,11 +21,17 @@
 ffmpeg -i IMG_3001.mov -map 0:v:0 -map 0:a:0 -c:v libx264 -preset medium -crf 17 \
   -pix_fmt yuv420p -c:a copy -movflags +faststart IMG_3001-h264.mp4
 python scripts/import-video.py IMG_3001-h264.mp4 --transcript reels/styd/words-author.json \
-  --keep reels/styd/keep.json \
+  --keep reels/styd/keep.json --memes reels/styd/memes.json \
   --hook "главный *навык*, / чтобы получить всё, / что ты хочешь" --hook-until 5.0
 ```
 
 Субтитры, тень, киношный вид, громкость −16 LUFS — из `editing-profile.json` (версия 18).
+
+## Мемы
+
+`memes.json`: кот «Спрячьте меня от всей этой суеты» на «и мне за это стыдно», уточка
+«я не готов, но я начал» на «все равно делать». Картинки — оригиналы от автора в
+`incoming/memes` (в git не кладутся).
 
 ## Вырезано
 
