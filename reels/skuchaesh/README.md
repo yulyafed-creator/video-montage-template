@@ -25,6 +25,10 @@ python scripts/import-video.py IMG_2993-h264.mp4 --transcript reels/skuchaesh/wo
   --scenes reels/skuchaesh/scenes.json --cinematic
 python scripts/import-video.py IMG_2993-h264.mp4 --transcript reels/skuchaesh/words-corrected.json \
   --scenes reels/skuchaesh/scenes.json --cinematic --fullscreen
+
+# 4. Третья версия — без иллюстраций: лицо, хук-вопрос на 5 с, субтитры
+python scripts/import-video.py IMG_2993-h264.mp4 --transcript reels/skuchaesh/words-corrected.json \
+  --cinematic --hook "скучаешь по человеку, / с которым тебе было плохо?" --hook-until 5.3
 ```
 
 Остальное — громкость −16 LUFS, субтитры строчными на бежевой подложке, 40/60 —
@@ -34,3 +38,9 @@ python scripts/import-video.py IMG_2993-h264.mp4 --transcript reels/skuchaesh/wo
 
 - Звук на 28–29 с смонтированной шкалы (между «да?» и «И это») оставлен: не
   распознан, похоже на «э-э» или вздох. Убрать — через `--keep` после прослушивания.
+
+## Итоги пробных публикаций
+
+- 40/60 с иллюстрациями — 141 просмотр; на весь экран — 133 (среднее время 12 с
+  из 41, пропуски 40 %). Версии автора с вопросом в первом кадре — 216–217.
+  Вывод: эмодзи-иллюстрации не зашли; следующая проба — лицо + хук (п. 4).
