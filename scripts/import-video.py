@@ -223,6 +223,53 @@ def normalize_loudness(ffmpeg, path, target, peak):
     print(f"   голос: {float(m['input_i']):.1f} → {target} LUFS, пик ≤ {peak} dBTP", flush=True)
 
 
+def camera_motion(cfg, captions, fps, total):
+    """Масштаб камеры во времени — выражение для TSX.
+
+    breathe (по просьбе автора): план постоянно меняется — общий, ближе, почти
+    общий, крупно, — плавно, за ~0,8 с, на смене мысли: конец предложения или
+    запятая, если с прошлой смены прошло больше 4 с; не чаще раза в 2,2 с.
+    Между сменами кадр едва заметно наезжает, чтобы не стоять. Иначе — прежнее
+    приближение в начале ролика.
+    """
+    if cfg.get("cameraMotion") != "breathe":
+        return (f'interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],'
+                '{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"})')
+    levels = cfg.get("breatheLevels", [1.0, 1.13, 1.04, 1.18])
+    ramp = max(1, round(cfg.get("breatheRampSeconds", 0.8) * fps))
+    drift = cfg.get("breatheDrift", 0.025)
+    min_gap, long_gap = cfg.get("breatheMinSeconds", 2.2), cfg.get("breatheMaxSeconds", 4.0)
+    changes, last, prev_text = [], 0.0, ""
+    for c in captions:
+        t = c["startMs"] / 1000
+        sentence_end = re.search(r"[.!?]$", prev_text.strip())
+        comma = re.search(r",$", prev_text.strip())
+        if t - last >= min_gap and (sentence_end or (comma and t - last >= long_gap) or t - last >= cfg.get("breatheForceSeconds", 3.6)):
+            changes.append(t)
+            last = t
+        prev_text = c["text"]
+    marks = [0]
+    for t in changes:
+        marks.append(round(t * fps))
+    marks.append(total)
+    frames, values = [], []
+    for i in range(len(marks) - 1):
+        a, b = marks[i], marks[i + 1]
+        level = levels[i % len(levels)]
+        start = a + (ramp if i else 0)
+        if i:
+            frames.append(a); values.append(round(levels[(i - 1) % len(levels)] * (1 + drift), 4))
+        frames.append(min(start, b - 1)); values.append(level)
+        frames.append(b - 1 if i < len(marks) - 2 else b); values.append(round(level * (1 + drift), 4))
+    clean_f, clean_v = [], []
+    for f, v in zip(frames, values):
+        if clean_f and f <= clean_f[-1]:
+            continue
+        clean_f.append(f); clean_v.append(v)
+    return (f'interpolate(frame,{json.dumps(clean_f)},{json.dumps(clean_v)},'
+            '{easing:Easing.inOut(Easing.sin),extrapolateLeft:"clamp",extrapolateRight:"clamp"})')
+
+
 def stage_box(top, bottom, width=1080, stage=(STAGE_WIDTH, STAGE_HEIGHT)):
     """Холст сцены (по умолчанию 888x800), вписанный в зону [top, bottom] по центру.
 
@@ -1013,6 +1060,7 @@ def main():
         shutil.copy2(asset, folder / filename)
         scene['publicAsset'] = prefix + filename
     split_expression = ' || '.join(f'(frame>={round(s["start"]*fps)} && frame<{round(s["end"]*fps)})' for s in scenes) or 'false'
+    camera_scale = camera_motion(cfg, captions, fps, total)
     lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *([("import {TypeOn} from '../styles/author/TypeOn';" if cfg.get("captionReveal") == "phrase" else "import {TypeOn, WordsOn} from '../styles/author/TypeOn';")] if cfg.get("captionMode") == "author" else []), *(["import {HookTitle} from '../styles/author/HookTitle';"] if args.hook and cfg.get("hookStyle") == "serif-corners" else []), *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
         # Возврат камеры после полноэкранной графики — проявление за 6 кадров, без вспышки.
         "const back=Math.min(1," + ",".join([f"frame>={round(s['end']*fps)}&&frame<{round(s['end']*fps)+6}?(frame-{round(s['end']*fps)}+1)/6:1" for s in scenes] or ["1"]) + ");", f"return <AbsoluteFill showInTimeline={{false}} style={{{{background:'#111',fontFamily:{json.dumps(cfg['textFont'])}}}}}>", f'<Sequence name="Субтитры • раскрыть" durationInFrames={{{total}}} style={{{{zIndex:2}}}}>']
@@ -1061,7 +1109,7 @@ def main():
         if scene.get("component") and scene.get("fullCanvas"):
             body = f'<{scene["component"]} layout={{fullScreenExplanation?"tall":"wide"}}/>'
         lines += [f'<Sequence name="Объяснение {i+1} • визуализация" from={{{a}}} durationInFrames={{{b-a}}} style={{{{zIndex:1}}}}>', f'<div style={{{{position:"absolute",width:1080,height:fullScreenExplanation?1920:{cfg["splitCameraTop"]},overflow:"hidden"}}}}>', '<Backdrop light={lightTheme}/>', f'<Interactive.Div name="Материал {i+1} • масштаб и ключи" durationInFrames={{{b-a}}} style={{{{position:"absolute",left:{full["left"]},top:fullScreenExplanation?{full["top"]}:{half["top"]},width:fullScreenExplanation?{tall[0]}:{canvas[0]},height:fullScreenExplanation?{tall[1]}:{canvas[1]},scale:fullScreenExplanation?{full["scale"]}:{half["scale"]},translate:"0px 0px",opacity:1}}}}>', body, '</Interactive.Div></div></Sequence>']
-    lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:fullScreenExplanation?(active?0:back):1,overflow:"hidden"{',filter:CINEMATIC_GRADE' if cfg.get('cinematicLook') else ''}}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],{{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"}}),transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
+    lines += [f'<div style={{{{position:"absolute",top:split?{cfg["splitCameraTop"]}:0,left:0,width:1080,height:split?{1920 - cfg["splitCameraTop"]}:1920,opacity:fullScreenExplanation?(active?0:back):1,overflow:"hidden"{',filter:CINEMATIC_GRADE' if cfg.get('cinematicLook') else ''}}}}}>', f'<Interactive.Div name="Камера • общий масштаб и положение" durationInFrames={{{total}}} style={{{{position:"absolute",inset:0,scale:split?1:{camera_scale},transformOrigin:split?"{framing["split"]["faceX"]}px {framing["split"]["eyesY"]}px":"{framing["full"]["faceX"]}px {framing["full"]["eyesY"]}px"}}}}>']
     # jumpZoom: на склейке после паузы между фразами кадр чуть приближается или
     # возвращается — говорящая голова не стоит одним планом весь ролик.
     zoomed, zooms = False, []

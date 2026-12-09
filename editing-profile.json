@@ -85,12 +85,24 @@
     "accent": 80
   },
   "typeFramesPerChar": 0,
-  "jumpZoom": 1.12,
+  "jumpZoom": 1,
   "jumpZoomGapSeconds": 0.3,
   "captionMaxChars": 20,
   "captionHoldMs": 400,
   "cinematicLook": true,
   "captionReveal": "phrase",
   "hookStyle": "serif-corners",
-  "hookAccentSize": 66
+  "hookAccentSize": 66,
+  "cameraMotion": "breathe",
+  "breatheLevels": [
+    1.0,
+    1.13,
+    1.04,
+    1.18
+  ],
+  "breatheRampSeconds": 0.8,
+  "breatheDrift": 0.025,
+  "breatheMinSeconds": 2.2,
+  "breatheMaxSeconds": 2.8,
+  "breatheForceSeconds": 3.6
 }
