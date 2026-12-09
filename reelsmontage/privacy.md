@@ -1,6 +1,6 @@
 # Политика конфиденциальности / Privacy Policy
 
-**Приложение:** reels-montage — личный инструмент для монтажа видео.
+**Приложение:** Reelsmontage (reels montage) — личный инструмент для монтажа видео.
 **Дата:** 9 декабря 2026 г.
 
 ## Что делает приложение
@@ -29,7 +29,7 @@
 
 ---
 
-**App:** reels-montage — a personal video-editing tool.
+**App:** Reelsmontage (reels montage) — a personal video-editing tool.
 
 The app is used only by the owner of the Pinterest account that created it. It reads
 that account's own boards and pins (`boards:read`, `pins:read`) to download images the
