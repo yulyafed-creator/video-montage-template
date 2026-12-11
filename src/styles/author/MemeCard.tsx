@@ -5,12 +5,13 @@ import { Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "r
 // (размытие делает композиция, см. import-video.py --memes). Появляется и
 // уходит мягко, за 6 кадров, — без вспышки.
 
-export const MemeCard = ({ src, width }: { src: string; width: number }) => {
+// cut — мем заканчивается вместе с кадром, без затухания (автор 11.12.2026).
+export const MemeCard = ({ src, width, cut = false }: { src: string; width: number; cut?: boolean }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const show = Math.min(
     interpolate(frame, [0, 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-    interpolate(frame, [durationInFrames - 6, durationInFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+    cut ? 1 : interpolate(frame, [durationInFrames - 6, durationInFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
   );
   return (
     <div

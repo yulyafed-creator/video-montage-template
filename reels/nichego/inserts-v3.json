@@ -32,6 +32,15 @@
   }
  },
  {
+  "start": 25.3,
+  "end": 26.467,
+  "component": "FinalWord",
+  "props": {
+   "text": "и самое интересное",
+   "heart": false
+  }
+ },
+ {
   "start": 41.63,
   "end": 42.4,
   "component": "FinalWord",
