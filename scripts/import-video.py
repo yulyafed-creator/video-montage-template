@@ -796,6 +796,7 @@ def main():
     ap.add_argument("--transcript", type=Path, help="Reuse word-level JSON: [{start,end,word}]")
     ap.add_argument("--keep", type=Path, help="Manual source intervals [[start,end],...]; restores or changes cuts")
     ap.add_argument("--scenes", type=Path, help="Visual scenes in edited timeline: [{start,end,asset}]")
+    ap.add_argument("--dark-captions", help="Отрезки монтажа со светлым фоном (бежевые экраны), «23.0-31.0,35.4-37»: там субтитры тёмные (light.text из tokens.ts) без тени")
     ap.add_argument("--memes", type=Path, help="Мемы по центру в бежевой рамке: [{start,end,file}] на смонтированной шкале")
     ap.add_argument("--hook", help="Хук-заголовок крупно на первые секунды, например «скучаешь по человеку…?»")
     ap.add_argument("--hook-until", type=float, default=3.0, help="До какой секунды смонтированного ролика держать хук (по умолчанию 3)")
@@ -1077,6 +1078,7 @@ def main():
         # Доля «паузы на мем» 0…1: размытие кадра нарастает и спадает за 6 кадров вместе с карточкой.
         "const meme=Math.max(0," + ",".join(f"Math.min(1,(frame-{round(m['start']*fps)})/6,({round(m['end']*fps)}-frame)/6)" for m in memes) + ");",
         "const back=Math.min(1," + ",".join([f"frame>={round(s['end']*fps)}&&frame<{round(s['end']*fps)+6}?(frame-{round(s['end']*fps)}+1)/6:1" for s in scenes] or ["1"]) + ");", f"return <AbsoluteFill showInTimeline={{false}} style={{{{background:'#111',fontFamily:{json.dumps(cfg['textFont'])}}}}}>", f'<Sequence name="Субтитры • раскрыть" durationInFrames={{{total}}} style={{{{zIndex:2}}}}>']
+    dark_spans = [tuple(float(v) for v in part.split("-")) for part in (args.dark_captions or "").split(",") if part.strip()]
     for caption_index, c in enumerate(captions):
         a = max(0, round(c["startMs"] * fps / 1000)); b = min(total, max(a + 1, round(c["endMs"] * fps / 1000)))
         if caption_index == 0 and a <= math.ceil(fps * 0.12):
@@ -1100,7 +1102,11 @@ def main():
                 body = f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1.1}}}}><WordsOn items={{[{items}]}} perChar={{{speed}}}/></div>'
             else:
                 body = (f'<div style={{{{fontSize:{sizes["lead"]}}}}}><TypeOn text="{lead}" frames={{{type_frames(lead)}}}/></div>' if lead else "") + f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1}}}}><TypeOn text="{word}" frames={{{type_frames(word)}}}/></div>'
-            lines.append(f'<Interactive.Div name="{(lead + " / " if lead else "") + word}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:{top},translate:"-50% -50%",width:"max-content",maxWidth:900,fontFamily:{json.dumps(cfg["captionFont"])},fontWeight:{cfg.get("captionWeight", 700)},textShadow:{json.dumps(cfg.get("captionShadow", "none"))},lineHeight:1.15,color:{json.dumps(cfg["captionColor"])},textAlign:"center"}}}}>{body}</Interactive.Div>')
+            mid = (a + b) / 2 / fps
+            on_light = any(x <= mid <= y for x, y in dark_spans)
+            color = "#40372F" if on_light else cfg["captionColor"]
+            shadow = "none" if on_light else cfg.get("captionShadow", "none")
+            lines.append(f'<Interactive.Div name="{(lead + " / " if lead else "") + word}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:{top},translate:"-50% -50%",width:"max-content",maxWidth:900,fontFamily:{json.dumps(cfg["captionFont"])},fontWeight:{cfg.get("captionWeight", 700)},textShadow:{json.dumps(shadow)},lineHeight:1.15,color:{json.dumps(color)},textAlign:"center"}}}}>{body}</Interactive.Div>')
             continue
         lines.append(f'<Interactive.Div name="{text}" from={{{a}}} durationInFrames={{{b-a}}} style={{{{position:"absolute",left:"50%",top:active&&fullScreenExplanation?{cfg.get("fullCaptionY", 1420)}:split?{cfg["splitCaptionY"]}:{cfg["captionY"]},translate:"-50% -50%",width:"max-content",maxWidth:850,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg["captionSize"]},fontWeight:{cfg.get("captionWeight", 400)},textShadow:{json.dumps(cfg.get("captionShadow", "none"))},lineHeight:1.1,color:{json.dumps(cfg["captionColor"])},textAlign:"center",background:{json.dumps(cfg["captionBackground"])},padding:{json.dumps(cfg["captionPadding"])},borderRadius:{cfg["captionRadius"]}}}}}>{text}</Interactive.Div>')
     lines += ['</Sequence>']
