@@ -24,31 +24,31 @@ export const Checklist = ({ title, items }: { title?: string; items: { text: str
   const fade = useFade();
   return (
     <div style={{ position: "absolute", inset: 0, opacity: fade, fontFamily: FONT, fontWeight: 700, color: light.text }}>
-      <div style={{ position: "absolute", left: 110, right: 90, top: 960, translate: "0 -50%", display: "flex", flexDirection: "column", gap: 64 }}>
-        {title ? <div style={{ fontSize: 46, color: light.textSoft, marginBottom: 6 }}>{title}</div> : null}
+      <div style={{ position: "absolute", left: 150, right: 110, top: 960, translate: "0 -50%", display: "flex", flexDirection: "column", gap: 40 }}>
+        {title ? <div style={{ fontSize: 34, color: light.textSoft, marginBottom: 4 }}>{title}</div> : null}
         {items.map((item, i) => {
           const start = Math.round(item.at * fps);
           const show = interpolate(frame, [start, start + 10], [0, 1], { ...clamp, easing: ease });
           const tick = spring({ frame: frame - start - Math.round(0.35 * fps), fps, config: { damping: 12, stiffness: 180 } });
           return (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 34, opacity: show, translate: `0 ${(1 - show) * 40}px` }}>
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 26, opacity: show, translate: `0 ${(1 - show) * 40}px` }}>
               <div
                 style={{
                   flex: "none",
-                  width: 88,
-                  height: 88,
-                  borderRadius: 44,
-                  border: `4px solid ${light.text}`,
+                  width: 60,
+                  height: 60,
+                  borderRadius: 30,
+                  border: `3px solid ${light.text}`,
                   background: tick > 0.02 ? light.text : "transparent",
                   display: "grid",
                   placeItems: "center",
                 }}
               >
-                <svg width="52" height="52" viewBox="0 0 24 24" style={{ scale: String(tick) }}>
+                <svg width="36" height="36" viewBox="0 0 24 24" style={{ scale: String(tick) }}>
                   <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#E7DCC9" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
-              <div style={{ fontSize: 62, lineHeight: 1.12, whiteSpace: "pre" }}>{item.text}</div>
+              <div style={{ fontSize: 44, lineHeight: 1.15, whiteSpace: "pre" }}>{item.text}</div>
             </div>
           );
         })}
@@ -68,14 +68,14 @@ export const SpotlightWord = ({ lead, word, wordAt }: { lead: string; word: stri
   const figures = [-3, -2, -1, 0, 1, 2, 3];
   return (
     <div style={{ position: "absolute", inset: 0, opacity: fade, fontFamily: FONT, fontWeight: 700, color: light.text }}>
-      <div style={{ position: "absolute", top: 470, width: "100%", textAlign: "center", fontSize: 54, color: light.textSoft }}>{lead}</div>
+      <div style={{ position: "absolute", top: 520, width: "100%", textAlign: "center", fontSize: 40, color: light.textSoft }}>{lead}</div>
       <div
         style={{
           position: "absolute",
-          top: 640,
+          top: 600,
           width: "100%",
           textAlign: "center",
-          fontSize: 132,
+          fontSize: 92,
           letterSpacing: 2,
           opacity: Math.min(1, wordIn * 1.5),
           scale: String(0.8 + 0.2 * wordIn),
@@ -137,6 +137,41 @@ export const SpotlightWord = ({ lead, word, wordAt }: { lead: string; word: stri
           </div>
         );
       })}
+    </div>
+  );
+};
+
+/** Завершающая фраза по центру с сердечком: чуть крупнее субтитров. */
+export const FinalWord = ({ text, heartAt = 0.25 }: { text: string; heartAt?: number }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const fade = useFade();
+  const textIn = spring({ frame, fps, config: { damping: 16, stiffness: 140 } });
+  const heart = spring({ frame: frame - Math.round(heartAt * fps), fps, config: { damping: 9, stiffness: 160 } });
+  const beat = 1 + 0.05 * Math.max(0, Math.sin(((frame - heartAt * fps) / fps) * Math.PI * 2.2));
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        opacity: fade,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 34,
+        fontFamily: FONT,
+        fontWeight: 700,
+        color: light.text,
+      }}
+    >
+      <div style={{ fontSize: 76, opacity: textIn, scale: String(0.9 + 0.1 * textIn) }}>{text}</div>
+      <svg width="96" height="96" viewBox="0 0 24 24" style={{ scale: String(heart * beat) }}>
+        <path
+          d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.8 4.5 6.6 4.5c2.2 0 3.8 1.3 5.4 3.2 1.6-1.9 3.2-3.2 5.4-3.2 3.8 0 5.7 4.1 4.2 7.4C19.5 16.4 12 21 12 21z"
+          fill="#7D1F32"
+        />
+      </svg>
     </div>
   );
 };

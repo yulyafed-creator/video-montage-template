@@ -1,0 +1,43 @@
+[
+ {
+  "start": 15.942,
+  "end": 17.475,
+  "component": "SpotlightWord",
+  "props": {
+   "lead": "придётся стать",
+   "word": "заметнее",
+   "wordAt": 0.96
+  }
+ },
+ {
+  "start": 17.475,
+  "end": 21.8,
+  "component": "Checklist",
+  "props": {
+   "title": "придётся",
+   "items": [
+    {
+     "text": "брать больше денег",
+     "at": 0.1
+    },
+    {
+     "text": "выбирать по-другому",
+     "at": 1.01
+    },
+    {
+     "text": "выдерживать чужую зависть\nи недовольство",
+     "at": 2.07
+    }
+   ]
+  }
+ },
+ {
+  "start": 41.017,
+  "end": 42.1,
+  "component": "FinalWord",
+  "props": {
+   "text": "вот и всё",
+   "heartAt": 0.3
+  }
+ }
+]

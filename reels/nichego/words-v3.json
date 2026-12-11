@@ -1,0 +1,847 @@
+[
+ {
+  "start": 0.308,
+  "end": 1.058,
+  "word": "Почему",
+  "probability": 0.22661595046520233
+ },
+ {
+  "start": 1.058,
+  "end": 1.242,
+  "word": "нам",
+  "probability": 0.7630043029785156
+ },
+ {
+  "start": 1.242,
+  "end": 1.475,
+  "word": "бывает",
+  "probability": 0.9424678087234497
+ },
+ {
+  "start": 1.475,
+  "end": 1.725,
+  "word": "так",
+  "probability": 0.9634912610054016
+ },
+ {
+  "start": 1.725,
+  "end": 2.125,
+  "word": "страшно,",
+  "probability": 0.7488807439804077
+ },
+ {
+  "start": 2.158,
+  "end": 2.242,
+  "word": "на",
+  "probability": 0.44684019684791565
+ },
+ {
+  "start": 2.242,
+  "end": 2.375,
+  "word": "самом",
+  "probability": 0.9994795918464661
+ },
+ {
+  "start": 2.375,
+  "end": 2.558,
+  "word": "деле,",
+  "probability": 0.9983682036399841
+ },
+ {
+  "start": 2.575,
+  "end": 2.708,
+  "word": "не",
+  "probability": 0.9245460629463196
+ },
+ {
+  "start": 2.708,
+  "end": 3.208,
+  "word": "провалиться,",
+  "probability": 0.9002300898234049
+ },
+ {
+  "start": 3.342,
+  "end": 3.425,
+  "word": "не",
+  "probability": 0.9963255524635315
+ },
+ {
+  "start": 3.425,
+  "end": 3.958,
+  "word": "ошибиться,",
+  "probability": 0.7594618797302246
+ },
+ {
+  "start": 4.308,
+  "end": 4.375,
+  "word": "а",
+  "probability": 0.9868724346160889
+ },
+ {
+  "start": 4.375,
+  "end": 4.642,
+  "word": "получить",
+  "probability": 0.9406347274780273
+ },
+ {
+  "start": 4.642,
+  "end": 4.925,
+  "word": "то,",
+  "probability": 0.9961671233177185
+ },
+ {
+  "start": 5.158,
+  "end": 5.358,
+  "word": "что",
+  "probability": 0.9938752055168152
+ },
+ {
+  "start": 5.358,
+  "end": 5.475,
+  "word": "мы",
+  "probability": 0.9935325384140015
+ },
+ {
+  "start": 5.475,
+  "end": 5.675,
+  "word": "очень",
+  "probability": 0.9883071780204773
+ },
+ {
+  "start": 5.675,
+  "end": 5.858,
+  "word": "сильно",
+  "probability": 0.9970589876174927
+ },
+ {
+  "start": 5.858,
+  "end": 6.208,
+  "word": "хотим?",
+  "probability": 0.9970692694187164
+ },
+ {
+  "start": 7.117,
+  "end": 7.483,
+  "word": "Мы",
+  "probability": 0.6662059426307678,
+  "recovered": true
+ },
+ {
+  "start": 7.483,
+  "end": 7.817,
+  "word": "привыкли",
+  "probability": 0.9838332384824753,
+  "recovered": true
+ },
+ {
+  "start": 7.817,
+  "end": 8.15,
+  "word": "думать,",
+  "probability": 0.9857381284236908,
+  "recovered": true
+ },
+ {
+  "start": 8.217,
+  "end": 8.317,
+  "word": "что",
+  "probability": 0.9890519976615906,
+  "recovered": true
+ },
+ {
+  "start": 8.317,
+  "end": 8.5,
+  "word": "мы",
+  "probability": 0.9898595213890076,
+  "recovered": true
+ },
+ {
+  "start": 8.5,
+  "end": 8.883,
+  "word": "боимся",
+  "probability": 0.9756834805011749,
+  "recovered": true,
+  "lead": true
+ },
+ {
+  "start": 8.883,
+  "end": 9.467,
+  "word": "неудачи.",
+  "probability": 0.9724965691566467,
+  "recovered": true,
+  "accent": true
+ },
+ {
+  "start": 9.8,
+  "end": 10.317,
+  "word": "Но",
+  "probability": 0.5988255143165588,
+  "recovered": true
+ },
+ {
+  "start": 10.317,
+  "end": 11.133,
+  "word": "иногда",
+  "probability": 0.839583545923233,
+  "recovered": true
+ },
+ {
+  "start": 11.317,
+  "end": 11.717,
+  "word": "страшнее",
+  "probability": 0.6261398295561472,
+  "recovered": true
+ },
+ {
+  "start": 11.717,
+  "end": 12.167,
+  "word": "другое,",
+  "probability": 0.9712653358777364,
+  "recovered": true
+ },
+ {
+  "start": 12.35,
+  "end": 12.533,
+  "word": "когда",
+  "probability": 0.9851977229118347,
+  "recovered": true
+ },
+ {
+  "start": 12.533,
+  "end": 12.767,
+  "word": "всё",
+  "probability": 0.41167151927948,
+  "recovered": true,
+  "lead": true
+ },
+ {
+  "start": 12.767,
+  "end": 13.333,
+  "word": "действительно",
+  "probability": 0.7538707852363586,
+  "recovered": true,
+  "lead": true
+ },
+ {
+  "start": 13.333,
+  "end": 13.967,
+  "word": "получится.",
+  "probability": 0.9546997547149658,
+  "recovered": true,
+  "accent": true
+ },
+ {
+  "start": 14.575,
+  "end": 15.158,
+  "word": "Потому",
+  "probability": 0.33494117856025696,
+  "recovered": true
+ },
+ {
+  "start": 15.158,
+  "end": 15.375,
+  "word": "что",
+  "probability": 0.9469722509384155,
+  "recovered": true
+ },
+ {
+  "start": 15.375,
+  "end": 15.525,
+  "word": "тогда",
+  "probability": 0.7684144377708435,
+  "recovered": true
+ },
+ {
+  "start": 15.525,
+  "end": 15.808,
+  "word": "уже",
+  "probability": 0.9687440991401672,
+  "recovered": true
+ },
+ {
+  "start": 15.808,
+  "end": 16.042,
+  "word": "нельзя",
+  "probability": 0.978886067867279,
+  "recovered": true
+ },
+ {
+  "start": 16.042,
+  "end": 16.342,
+  "word": "будет",
+  "probability": 0.8407155871391296,
+  "recovered": true
+ },
+ {
+  "start": 16.342,
+  "end": 16.742,
+  "word": "спрятаться",
+  "probability": 0.9874410927295685,
+  "recovered": true,
+  "lead": true
+ },
+ {
+  "start": 16.742,
+  "end": 16.892,
+  "word": "за",
+  "probability": 0.983354389667511,
+  "recovered": true,
+  "lead": true
+ },
+ {
+  "start": 16.892,
+  "end": 17.342,
+  "word": "ширмой.",
+  "probability": 0.952604353427887,
+  "recovered": true,
+  "accent": true
+ },
+ {
+  "start": 17.708,
+  "end": 17.925,
+  "word": "Ну,",
+  "probability": 0.5772907733917236,
+  "recovered": true
+ },
+ {
+  "start": 18.092,
+  "end": 18.208,
+  "word": "я",
+  "probability": 0.9440422058105469,
+  "recovered": true
+ },
+ {
+  "start": 18.208,
+  "end": 18.425,
+  "word": "пока",
+  "probability": 0.9879962801933289,
+  "recovered": true
+ },
+ {
+  "start": 18.425,
+  "end": 18.575,
+  "word": "не",
+  "probability": 0.9931854009628296,
+  "recovered": true
+ },
+ {
+  "start": 18.575,
+  "end": 18.875,
+  "word": "готова.",
+  "probability": 0.9151394367218018,
+  "recovered": true
+ },
+ {
+  "start": 19.592,
+  "end": 20.158,
+  "word": "придётся",
+  "probability": 0.5438242703676224
+ },
+ {
+  "start": 20.158,
+  "end": 20.592,
+  "word": "стать",
+  "probability": 0.41123998165130615,
+  "lead": true
+ },
+ {
+  "start": 20.592,
+  "end": 21.058,
+  "word": "заметнее,",
+  "probability": 0.4383941615621249,
+  "accent": true
+ },
+ {
+  "start": 21.208,
+  "end": 21.442,
+  "word": "брать",
+  "probability": 0.6173300594091415
+ },
+ {
+  "start": 21.442,
+  "end": 21.658,
+  "word": "больше",
+  "probability": 0.7827825546264648
+ },
+ {
+  "start": 21.658,
+  "end": 22.008,
+  "word": "денег,",
+  "probability": 0.9910330176353455
+ },
+ {
+  "start": 22.175,
+  "end": 22.475,
+  "word": "выбирать",
+  "probability": 0.9852068225542704
+ },
+ {
+  "start": 22.475,
+  "end": 23.075,
+  "word": "по-другому,",
+  "probability": 0.9531387090682983
+ },
+ {
+  "start": 23.675,
+  "end": 24.375,
+  "word": "выдерживать",
+  "probability": 0.9458167354265848
+ },
+ {
+  "start": 24.375,
+  "end": 24.792,
+  "word": "чужую",
+  "probability": 0.8234712878863016
+ },
+ {
+  "start": 24.792,
+  "end": 25.142,
+  "word": "зависть",
+  "probability": 0.6970491210619608
+ },
+ {
+  "start": 25.142,
+  "end": 25.292,
+  "word": "и",
+  "probability": 0.914607584476471
+ },
+ {
+  "start": 25.292,
+  "end": 25.792,
+  "word": "недовольство,",
+  "probability": 0.612504169344902
+ },
+ {
+  "start": 25.992,
+  "end": 26.475,
+  "word": "ну",
+  "probability": 0.5692678093910217
+ },
+ {
+  "start": 26.475,
+  "end": 26.542,
+  "word": "и",
+  "probability": 0.9528360962867737
+ },
+ {
+  "start": 26.542,
+  "end": 26.858,
+  "word": "привыкать",
+  "probability": 0.8383846133947372
+ },
+ {
+  "start": 26.858,
+  "end": 26.992,
+  "word": "к",
+  "probability": 0.9838814735412598
+ },
+ {
+  "start": 26.992,
+  "end": 27.142,
+  "word": "тому,",
+  "probability": 0.9993118047714233
+ },
+ {
+  "start": 27.275,
+  "end": 27.375,
+  "word": "что",
+  "probability": 0.992555558681488
+ },
+ {
+  "start": 27.375,
+  "end": 27.642,
+  "word": "теперь",
+  "probability": 0.9368542432785034
+ },
+ {
+  "start": 27.642,
+  "end": 27.742,
+  "word": "от",
+  "probability": 0.8201643228530884
+ },
+ {
+  "start": 27.742,
+  "end": 27.875,
+  "word": "тебя",
+  "probability": 0.9981708526611328
+ },
+ {
+  "start": 27.875,
+  "end": 28.242,
+  "word": "действительно",
+  "probability": 0.43365392088890076
+ },
+ {
+  "start": 28.242,
+  "end": 29.125,
+  "word": "что-то",
+  "probability": 0.9152543544769287
+ },
+ {
+  "start": 29.125,
+  "end": 29.508,
+  "word": "хотят.",
+  "probability": 0.9923819303512573
+ },
+ {
+  "start": 29.925,
+  "end": 30.175,
+  "word": "И",
+  "probability": 0.7895186543464661
+ },
+ {
+  "start": 30.175,
+  "end": 30.292,
+  "word": "самое",
+  "probability": 0.9813079237937927
+ },
+ {
+  "start": 30.292,
+  "end": 30.892,
+  "word": "интересное,",
+  "probability": 0.9748066067695618
+ },
+ {
+  "start": 31.125,
+  "end": 31.575,
+  "word": "иногда",
+  "probability": 0.9555124044418335,
+  "lead": true
+ },
+ {
+  "start": 31.575,
+  "end": 31.742,
+  "word": "мы",
+  "probability": 0.9980448484420776,
+  "lead": true
+ },
+ {
+  "start": 31.742,
+  "end": 32.175,
+  "word": "саботируем",
+  "probability": 0.6032296344637871,
+  "accent": true
+ },
+ {
+  "start": 32.175,
+  "end": 32.258,
+  "word": "не",
+  "probability": 0.9669463634490967
+ },
+ {
+  "start": 32.258,
+  "end": 32.492,
+  "word": "потому,",
+  "probability": 0.826990008354187
+ },
+ {
+  "start": 32.675,
+  "end": 32.758,
+  "word": "что",
+  "probability": 0.9935004115104675
+ },
+ {
+  "start": 32.758,
+  "end": 32.858,
+  "word": "мы",
+  "probability": 0.9301583766937256
+ },
+ {
+  "start": 32.858,
+  "end": 33.042,
+  "word": "боимся",
+  "probability": 0.9904884397983551
+ },
+ {
+  "start": 33.042,
+  "end": 33.558,
+  "word": "провала,",
+  "probability": 0.646692618727684
+ },
+ {
+  "start": 33.983,
+  "end": 34.283,
+  "word": "мы",
+  "probability": 0.37158623337745667,
+  "recovered": true
+ },
+ {
+  "start": 34.283,
+  "end": 34.533,
+  "word": "боимся",
+  "probability": 0.9781053066253662,
+  "recovered": true
+ },
+ {
+  "start": 34.533,
+  "end": 34.7,
+  "word": "той",
+  "probability": 0.3868851661682129,
+  "recovered": true
+ },
+ {
+  "start": 34.7,
+  "end": 35.067,
+  "word": "версии",
+  "probability": 0.991334080696106,
+  "recovered": true
+ },
+ {
+  "start": 35.067,
+  "end": 35.383,
+  "word": "себя,",
+  "probability": 0.9706348776817322,
+  "recovered": true
+ },
+ {
+  "start": 35.583,
+  "end": 35.867,
+  "word": "которой",
+  "probability": 0.742594838142395,
+  "recovered": true
+ },
+ {
+  "start": 35.867,
+  "end": 36.233,
+  "word": "придётся",
+  "probability": 0.90965935587883,
+  "recovered": true
+ },
+ {
+  "start": 36.233,
+  "end": 36.517,
+  "word": "стать,",
+  "probability": 0.9718722105026245,
+  "recovered": true
+ },
+ {
+  "start": 37.258,
+  "end": 37.442,
+  "word": "если",
+  "probability": 0.8635229468345642,
+  "recovered": true
+ },
+ {
+  "start": 37.442,
+  "end": 37.608,
+  "word": "всё",
+  "probability": 0.5542184710502625,
+  "recovered": true
+ },
+ {
+  "start": 37.608,
+  "end": 37.875,
+  "word": "получится.",
+  "probability": 0.9899184107780457,
+  "recovered": true
+ },
+ {
+  "start": 38.525,
+  "end": 39.292,
+  "word": "так",
+  "probability": 0.5208926200866699,
+  "recovered": true
+ },
+ {
+  "start": 39.292,
+  "end": 39.475,
+  "word": "может",
+  "probability": 0.8871059417724609,
+  "recovered": true
+ },
+ {
+  "start": 39.475,
+  "end": 39.992,
+  "word": "быть,",
+  "probability": 0.9759889841079712,
+  "recovered": true
+ },
+ {
+  "start": 40.108,
+  "end": 40.392,
+  "word": "ты",
+  "probability": 0.9611013531684875,
+  "recovered": true
+ },
+ {
+  "start": 40.392,
+  "end": 40.758,
+  "word": "боишься",
+  "probability": 0.9946862459182739,
+  "recovered": true
+ },
+ {
+  "start": 40.758,
+  "end": 40.842,
+  "word": "не",
+  "probability": 0.9286162257194519,
+  "recovered": true
+ },
+ {
+  "start": 40.842,
+  "end": 41.308,
+  "word": "успеха?",
+  "probability": 0.93955397605896,
+  "recovered": true
+ },
+ {
+  "start": 41.617,
+  "end": 41.833,
+  "word": "может",
+  "probability": 0.7077571153640747,
+  "recovered": true
+ },
+ {
+  "start": 41.833,
+  "end": 42.083,
+  "word": "быть,",
+  "probability": 0.6612331867218018,
+  "recovered": true
+ },
+ {
+  "start": 42.15,
+  "end": 42.2,
+  "word": "ты",
+  "probability": 0.9386358261108398,
+  "recovered": true
+ },
+ {
+  "start": 42.2,
+  "end": 42.417,
+  "word": "пока",
+  "probability": 0.9864880442619324,
+  "recovered": true
+ },
+ {
+  "start": 42.417,
+  "end": 42.633,
+  "word": "просто",
+  "probability": 0.8679702877998352,
+  "recovered": true
+ },
+ {
+  "start": 42.633,
+  "end": 42.85,
+  "word": "не",
+  "probability": 0.9813231229782104,
+  "recovered": true
+ },
+ {
+  "start": 42.85,
+  "end": 43.2,
+  "word": "знаешь.",
+  "probability": 0.9813923239707947,
+  "recovered": true
+ },
+ {
+  "start": 43.458,
+  "end": 43.858,
+  "word": "как",
+  "probability": 0.4142826795578003,
+  "recovered": true
+ },
+ {
+  "start": 43.858,
+  "end": 44.042,
+  "word": "быть",
+  "probability": 0.9437978863716125,
+  "recovered": true
+ },
+ {
+  "start": 44.042,
+  "end": 44.392,
+  "word": "собой,",
+  "probability": 0.9577033519744873,
+  "recovered": true
+ },
+ {
+  "start": 44.558,
+  "end": 44.708,
+  "word": "когда",
+  "probability": 0.9847192764282227,
+  "recovered": true
+ },
+ {
+  "start": 44.708,
+  "end": 44.925,
+  "word": "тебе",
+  "probability": 0.8213061094284058,
+  "recovered": true
+ },
+ {
+  "start": 44.925,
+  "end": 45.208,
+  "word": "больше",
+  "probability": 0.5749756097793579,
+  "recovered": true
+ },
+ {
+  "start": 45.208,
+  "end": 45.425,
+  "word": "не",
+  "probability": 0.9941071271896362,
+  "recovered": true
+ },
+ {
+  "start": 45.425,
+  "end": 45.808,
+  "word": "нужно",
+  "probability": 0.991574227809906,
+  "recovered": true
+ },
+ {
+  "start": 45.808,
+  "end": 46.825,
+  "word": "доказывать,",
+  "probability": 0.6881332819660505,
+  "recovered": true
+ },
+ {
+  "start": 46.333,
+  "end": 46.542,
+  "word": "что",
+  "probability": 0.9960208535194397,
+  "recovered": true
+ },
+ {
+  "start": 46.542,
+  "end": 46.708,
+  "word": "ты",
+  "probability": 0.9180793762207031,
+  "recovered": true,
+  "lead": true
+ },
+ {
+  "start": 46.708,
+  "end": 47.333,
+  "word": "недостаточно",
+  "probability": 0.4347234070301056,
+  "recovered": true,
+  "lead": true
+ },
+ {
+  "start": 47.375,
+  "end": 47.833,
+  "word": "хороша.",
+  "probability": 0.6612888723611832,
+  "recovered": true,
+  "accent": true
+ },
+ {
+  "start": 48.475,
+  "end": 48.775,
+  "word": "Вот",
+  "probability": 0.9521843791007996
+ },
+ {
+  "start": 48.775,
+  "end": 48.908,
+  "word": "и",
+  "probability": 0.9787473678588867
+ },
+ {
+  "start": 48.908,
+  "end": 49.058,
+  "word": "всё.",
+  "probability": 0.1859767585992813
+ }
+]

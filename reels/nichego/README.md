@@ -17,3 +17,5 @@ v2 (11.12.2026): речь ускорена в 1,1 раза (`clip1-fast.mp4`: `s
 
     ffmpeg -i incoming/nichego/clip1-h264.mp4 -filter_complex "[0:v]setpts=PTS/1.1[v];[0:a]atempo=1.1[a]" -map "[v]" -map "[a]" -r 30 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k incoming/nichego/clip1-fast.mp4
     .venv/bin/python scripts/import-video.py incoming/nichego/clip1-fast.mp4 --transcript reels/nichego/words-fast.json --keep reels/nichego/keep-fast.json --memes reels/nichego/memes-fast.json --inserts reels/nichego/inserts.json --dark-captions "$(cat reels/nichego/dark-captions-fast.txt)" --hook "мы боимся не провала, / а своего *успеха*" --hook-until 6.73
+
+v3 (11.12.2026): речь 1,2× и чистка звука (`clip1-fast12.mp4`: `highpass=f=80,afftdn=nr=12:nf=-45:tn=1,atempo=1.2`), паузы дольше 0,3 с вырезаны до 0,2 с (по `silencedetect=n=-42dB:d=0.3` на исходнике). Ролик 42 с. Шрифты во вставках меньше (список 44, «заметнее» 92), финал «вот и всё» по центру с сердечком (`FinalWord`). Файлы: `keep-v3.json`, `words-v3.json`, `memes-v3.json`, `inserts-v3.json`, `dark-captions-v3.txt`; хук до 5,48 с.
