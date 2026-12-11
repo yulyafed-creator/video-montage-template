@@ -1,7 +1,7 @@
 [
  {
-  "start": 15.942,
-  "end": 17.475,
+  "start": 16.17,
+  "end": 17.745,
   "component": "SpotlightWord",
   "props": {
    "lead": "придётся стать",
@@ -10,8 +10,8 @@
   }
  },
  {
-  "start": 17.475,
-  "end": 21.8,
+  "start": 17.745,
+  "end": 22.1,
   "component": "Checklist",
   "props": {
    "title": "придётся",
@@ -32,8 +32,8 @@
   }
  },
  {
-  "start": 41.017,
-  "end": 42.1,
+  "start": 41.63,
+  "end": 42.4,
   "component": "FinalWord",
   "props": {
    "text": "вот и всё",
