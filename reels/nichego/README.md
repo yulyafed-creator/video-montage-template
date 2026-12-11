@@ -12,3 +12,8 @@
     .venv/bin/python scripts/import-video.py incoming/nichego/clip1-h264.mp4 --transcript reels/nichego/words-author.json --keep reels/nichego/keep.json --memes reels/nichego/memes.json --dark-captions "$(cat reels/nichego/dark-captions.txt)" --hook "мы боимся не провала, / а своего *успеха*" --hook-until 7.4
 
 v1 (11.12.2026). На 44–51 с в кадре ноутбук с логотипом Warner Bros. — показано автору.
+
+v2 (11.12.2026): речь ускорена в 1,1 раза (`clip1-fast.mp4`: `setpts=PTS/1.1`, `atempo=1.1` — тон голоса тот же), весь ролик сжат равномерно, бежевые экраны укоротились вместе с фразами. Файлы для ускоренной версии: `words-fast.json`, `keep-fast.json`, `memes-fast.json`, `dark-captions-fast.txt`, `inserts.json`. Первый бежевый экран: «придётся стать ЗАМЕТНЕЕ» — графика на весь экран (луч на одну фигурку из ряда, `SpotlightWord`), затем список с галочками «брать больше денег / выбирать по-другому / выдерживать чужую зависть и недовольство» (`Checklist`), субтитры на это время скрыты.
+
+    ffmpeg -i incoming/nichego/clip1-h264.mp4 -filter_complex "[0:v]setpts=PTS/1.1[v];[0:a]atempo=1.1[a]" -map "[v]" -map "[a]" -r 30 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k incoming/nichego/clip1-fast.mp4
+    .venv/bin/python scripts/import-video.py incoming/nichego/clip1-fast.mp4 --transcript reels/nichego/words-fast.json --keep reels/nichego/keep-fast.json --memes reels/nichego/memes-fast.json --inserts reels/nichego/inserts.json --dark-captions "$(cat reels/nichego/dark-captions-fast.txt)" --hook "мы боимся не провала, / а своего *успеха*" --hook-until 6.73

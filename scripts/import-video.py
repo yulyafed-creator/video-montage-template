@@ -797,6 +797,7 @@ def main():
     ap.add_argument("--keep", type=Path, help="Manual source intervals [[start,end],...]; restores or changes cuts")
     ap.add_argument("--scenes", type=Path, help="Visual scenes in edited timeline: [{start,end,asset}]")
     ap.add_argument("--dark-captions", help="Отрезки монтажа со светлым фоном (бежевые экраны), «23.0-31.0,35.4-37»: там субтитры тёмные (light.text из tokens.ts) без тени")
+    ap.add_argument("--inserts", type=Path, help="Вставки на весь экран поверх кадра (src/styles/author/Inserts.tsx): [{start,end,component,props,hideCaptions}] на смонтированной шкале")
     ap.add_argument("--memes", type=Path, help="Мемы по центру в бежевой рамке: [{start,end,file}] на смонтированной шкале")
     ap.add_argument("--hook", help="Хук-заголовок крупно на первые секунды, например «скучаешь по человеку…?»")
     ap.add_argument("--hook-until", type=float, default=3.0, help="До какой секунды смонтированного ролика держать хук (по умолчанию 3)")
@@ -1033,6 +1034,7 @@ def main():
     if cfg.get("voiceLoudness"):
         normalize_loudness(args.ffmpeg, folder / "voice-edited.wav", cfg["voiceLoudness"], cfg.get("voicePeak", -1.5))
     prefix = f"projects/{ident}/"
+    inserts = json.loads(args.inserts.read_text(encoding="utf-8-sig")) if args.inserts else []
     memes = []
     if args.memes:
         for i, m in enumerate(json.loads(args.memes.read_text(encoding="utf-8-sig"))):
@@ -1073,14 +1075,17 @@ def main():
         scene['publicAsset'] = prefix + filename
     split_expression = ' || '.join(f'(frame>={round(s["start"]*fps)} && frame<{round(s["end"]*fps)})' for s in scenes) or 'false'
     camera_scale = camera_motion(cfg, captions, fps, total)
-    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *(["import {MemeCard} from '../styles/author/MemeCard';"] if args.memes else []), *([("import {TypeOn} from '../styles/author/TypeOn';" if cfg.get("captionReveal") == "phrase" else "import {TypeOn, WordsOn} from '../styles/author/TypeOn';")] if cfg.get("captionMode") == "author" else []), *(["import {HookTitle} from '../styles/author/HookTitle';"] if args.hook and cfg.get("hookStyle") == "serif-corners" else []), *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
+    lines = ["import {AbsoluteFill, Interactive, Sequence, staticFile, interpolate, Easing, useCurrentFrame, getRemotionEnvironment} from 'remotion';", "import {Video, Audio} from '@remotion/media';", "import {ProjectGuides} from '../ProjectGuides';", *(["import {MemeCard} from '../styles/author/MemeCard';"] if args.memes else []), *([f"import {{{', '.join(sorted({x['component'] for x in inserts}))}}} from '../styles/author/Inserts';"] if inserts else []), *([("import {TypeOn} from '../styles/author/TypeOn';" if cfg.get("captionReveal") == "phrase" else "import {TypeOn, WordsOn} from '../styles/author/TypeOn';")] if cfg.get("captionMode") == "author" else []), *(["import {HookTitle} from '../styles/author/HookTitle';"] if args.hook and cfg.get("hookStyle") == "serif-corners" else []), *(["import {CinematicOverlay, CINEMATIC_GRADE} from '../styles/cinematic/CinematicLook';"] if cfg.get("cinematicLook") else []), *( ["import {Img} from 'remotion';"] if any(s.get('publicAsset','').lower().endswith(('.png','.jpg','.jpeg','.webp')) for s in scenes) else []), *(["import {Backdrop} from '../scenes/Backdrop';"] if scenes else []), *[f"import {{{name}}} from '{module}';" for name, module in sorted({(s['component'], s['module']) for s in scenes if s.get('component')})], "// Кадр камеры посчитан по лицу (review.json → framing). Видео всегда закрывает рамку.", "const CAMERA={full:" + json.dumps({k: framing['full'][k] for k in ('left', 'top', 'width', 'height')}) + ",split:" + json.dumps({k: framing['split'][k] for k in ('left', 'top', 'width', 'height')}) + "};", "export const ImportedVideo = ({showGuides=true,fullScreenExplanation=false,lightTheme=false}:{showGuides?:boolean;fullScreenExplanation?:boolean;lightTheme?:boolean}) => {", "const frame=useCurrentFrame();", f"const active={split_expression}; const split=active&&!fullScreenExplanation;",
         # Возврат камеры после полноэкранной графики — проявление за 6 кадров, без вспышки.
         # Доля «паузы на мем» 0…1: размытие кадра нарастает и спадает за 6 кадров вместе с карточкой.
         "const meme=Math.max(0," + ",".join(f"Math.min(1,(frame-{round(m['start']*fps)})/6,({round(m['end']*fps)}-frame)/6)" for m in memes) + ");",
         "const back=Math.min(1," + ",".join([f"frame>={round(s['end']*fps)}&&frame<{round(s['end']*fps)+6}?(frame-{round(s['end']*fps)}+1)/6:1" for s in scenes] or ["1"]) + ");", f"return <AbsoluteFill showInTimeline={{false}} style={{{{background:'#111',fontFamily:{json.dumps(cfg['textFont'])}}}}}>", f'<Sequence name="Субтитры • раскрыть" durationInFrames={{{total}}} style={{{{zIndex:2}}}}>']
+    hidden_spans = [(x["start"], x["end"]) for x in inserts if x.get("hideCaptions", True)]
     dark_spans = [tuple(float(v) for v in part.split("-")) for part in (args.dark_captions or "").split(",") if part.strip()]
     for caption_index, c in enumerate(captions):
         a = max(0, round(c["startMs"] * fps / 1000)); b = min(total, max(a + 1, round(c["endMs"] * fps / 1000)))
+        if any(x <= (c["startMs"] + c["endMs"]) / 2000 <= y for x, y in hidden_spans):
+            continue  # текст показывает вставка
         if caption_index == 0 and a <= math.ceil(fps * 0.12):
             a = 0
         # captionLowercase: авторское оформление без заглавных; captions.json хранит исходный текст.
@@ -1156,6 +1161,9 @@ def main():
         hook = "<br/>".join(html.escape(part.strip()) for part in (args.hook.lower() if cfg.get("captionLowercase") else args.hook).split(" / "))
         until = max(1, min(total, round(args.hook_until * fps)))
         lines.append(f'<Interactive.Div name="Хук • {html.escape(args.hook.replace(' / ', ' '))}" from={{0}} durationInFrames={{{until}}} style={{{{position:"absolute",zIndex:3,left:"50%",top:split?{cfg.get("hookSplitY", 520)}:{cfg.get("hookY", 1150)},translate:"-50% -50%",width:"max-content",maxWidth:900,fontFamily:{json.dumps(cfg["captionFont"])},fontSize:{cfg.get("hookSize", 64)},fontWeight:{cfg.get("hookWeight", 700)},textShadow:{json.dumps(cfg.get("captionShadow", "none"))},lineHeight:1.15,color:{json.dumps(cfg["captionColor"])},textAlign:"center",background:{json.dumps(cfg["captionBackground"])},padding:{json.dumps(cfg.get("hookPadding", "22px 30px"))},borderRadius:{cfg["captionRadius"]}}}}}>{hook}</Interactive.Div>')
+    for i, x in enumerate(inserts):
+        a, b = round(x["start"] * fps), round(x["end"] * fps)
+        lines.append(f'<Sequence name="Вставка {i + 1} • {x["component"]}" from={{{a}}} durationInFrames={{{b - a}}} style={{{{zIndex:2}}}}><{x["component"]} {{...{json.dumps(x.get("props", {}), ensure_ascii=False)}}}/></Sequence>')
     for i, m in enumerate(memes):
         a, b = round(m["start"] * fps), round(m["end"] * fps)
         lines.append(f'<Sequence name="Мем {i + 1} • {html.escape(m.get("name", m["file"]))}" from={{{a}}} durationInFrames={{{b - a}}} style={{{{zIndex:1}}}}><MemeCard src="{m["asset"]}" width={{{m["width"]}}}/></Sequence>')
