@@ -799,6 +799,7 @@ def main():
     ap.add_argument("--dark-captions", help="Отрезки монтажа со светлым фоном (бежевые экраны), «23.0-31.0,35.4-37»: там субтитры тёмные (light.text из tokens.ts) без тени")
     ap.add_argument("--inserts", type=Path, help="Вставки на весь экран поверх кадра (src/styles/author/Inserts.tsx): [{start,end,component,props,hideCaptions}] на смонтированной шкале")
     ap.add_argument("--hook-replaces-captions", action="store_true", help="Хук повторяет первую фразу: субтитры на время хука не показывать (иначе текст дублируется)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=JSON", help="Разовая замена настройки профиля для этой сборки (варианты для теста), например hookY=440")
     ap.add_argument("--memes", type=Path, help="Мемы по центру в бежевой рамке: [{start,end,file}] на смонтированной шкале")
     ap.add_argument("--hook", help="Хук-заголовок крупно на первые секунды, например «скучаешь по человеку…?»")
     ap.add_argument("--hook-until", type=float, default=3.0, help="До какой секунды смонтированного ролика держать хук (по умолчанию 3)")
@@ -821,6 +822,12 @@ def main():
     # Профили, записанные прошлыми версиями, читаются дальше: недостающие ключи
     # берём из значений по умолчанию, а не падаем на KeyError.
     cfg = {**DEFAULTS, **json.loads((ROOT / "editing-profile.json").read_text(encoding="utf-8-sig"))}
+    for item in args.set:
+        key, _, value = item.partition("=")
+        try:
+            cfg[key] = json.loads(value)
+        except json.JSONDecodeError:
+            cfg[key] = value
     if args.fullscreen:
         cfg["fullScreenExplanation"] = True
     if args.cinematic:

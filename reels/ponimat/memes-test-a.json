@@ -1,0 +1,23 @@
+[
+ {
+  "start": 2.65,
+  "end": 5.808,
+  "file": "../../incoming/memes/duck-sosud.jpg",
+  "name": "Я священный сосуд бесполезной и жутковатой информации",
+  "cut": true
+ },
+ {
+  "start": 15.883,
+  "end": 19.83,
+  "file": "../../incoming/memes/skeleton-dialog.jpg",
+  "name": "Я пять минут спустя: а вообще знаете что???",
+  "cut": true
+ },
+ {
+  "start": 21.017,
+  "end": 24.3,
+  "file": "../../incoming/memes/cat-witch.jpg",
+  "name": "Была занята изучением тёмных магических искусств",
+  "cut": true
+ }
+]
