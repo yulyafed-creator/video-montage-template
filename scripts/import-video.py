@@ -798,6 +798,7 @@ def main():
     ap.add_argument("--scenes", type=Path, help="Visual scenes in edited timeline: [{start,end,asset}]")
     ap.add_argument("--dark-captions", help="Отрезки монтажа со светлым фоном (бежевые экраны), «23.0-31.0,35.4-37»: там субтитры тёмные (light.text из tokens.ts) без тени")
     ap.add_argument("--inserts", type=Path, help="Вставки на весь экран поверх кадра (src/styles/author/Inserts.tsx): [{start,end,component,props,hideCaptions}] на смонтированной шкале")
+    ap.add_argument("--hook-replaces-captions", action="store_true", help="Хук повторяет первую фразу: субтитры на время хука не показывать (иначе текст дублируется)")
     ap.add_argument("--memes", type=Path, help="Мемы по центру в бежевой рамке: [{start,end,file}] на смонтированной шкале")
     ap.add_argument("--hook", help="Хук-заголовок крупно на первые секунды, например «скучаешь по человеку…?»")
     ap.add_argument("--hook-until", type=float, default=3.0, help="До какой секунды смонтированного ролика держать хук (по умолчанию 3)")
@@ -1081,6 +1082,8 @@ def main():
         "const meme=Math.max(0," + ",".join((f"(frame<{round(m['end']*fps)}?Math.min(1,(frame-{round(m['start']*fps)})/6):0)" if m.get("cut") else f"Math.min(1,(frame-{round(m['start']*fps)})/6,({round(m['end']*fps)}-frame)/6)") for m in memes) + ");",
         "const back=Math.min(1," + ",".join([f"frame>={round(s['end']*fps)}&&frame<{round(s['end']*fps)+6}?(frame-{round(s['end']*fps)}+1)/6:1" for s in scenes] or ["1"]) + ");", f"return <AbsoluteFill showInTimeline={{false}} style={{{{background:'#111',fontFamily:{json.dumps(cfg['textFont'])}}}}}>", f'<Sequence name="Субтитры • раскрыть" durationInFrames={{{total}}} style={{{{zIndex:2}}}}>']
     hidden_spans = [(x["start"], x["end"]) for x in inserts if x.get("hideCaptions", True)]
+    if args.hook and args.hook_replaces_captions:
+        hidden_spans.append((0, args.hook_until))
     dark_spans = [tuple(float(v) for v in part.split("-")) for part in (args.dark_captions or "").split(",") if part.strip()]
     for caption_index, c in enumerate(captions):
         a = max(0, round(c["startMs"] * fps / 1000)); b = min(total, max(a + 1, round(c["endMs"] * fps / 1000)))
