@@ -1,0 +1,23 @@
+[
+ {
+  "start": 3.881,
+  "end": 6.3,
+  "file": "../../incoming/memes/seagull-problem.jpg",
+  "name": "Я, когда думаю о своей жизни: может я и есть проблема?",
+  "cut": true
+ },
+ {
+  "start": 9.43,
+  "end": 11.393,
+  "file": "../../incoming/memes/sovet-sheep.jpg",
+  "name": "Свой совет себе посоветуй",
+  "cut": true
+ },
+ {
+  "start": 14.9,
+  "end": 18.67,
+  "file": "../../incoming/memes/cat-blanket.jpg",
+  "name": "боже / как же мне идёт одеяло",
+  "cut": true
+ }
+]
