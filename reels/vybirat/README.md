@@ -9,3 +9,5 @@
     .venv/bin/python scripts/import-video.py incoming/src/IMG_2997-h264.mp4 --transcript reels/vybirat/words-author.json --memes reels/vybirat/memes.json --hook "почему так сложно / выбирать *себя*?" --hook-until 2.53 --hook-replaces-captions
 
 v1 (13.12.2026).
+
+v2 (13.12.2026): речь 1,25× с чисткой звука (`IMG_2997-fast.mp4`), нарезка та же (`keep-fast.json`), мемы по склейкам ускоренной версии (`memes-fast.json`), хук до 2,07 с.
