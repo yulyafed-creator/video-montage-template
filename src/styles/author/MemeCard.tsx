@@ -6,11 +6,12 @@ import { Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "r
 // уходит мягко, за 6 кадров, — без вспышки.
 
 // cut — мем заканчивается вместе с кадром, без затухания (автор 11.12.2026).
-export const MemeCard = ({ src, width, cut = false }: { src: string; width: number; cut?: boolean }) => {
+// instant — мем уже на первом кадре ролика (тест «мем с первого кадра»), без появления.
+export const MemeCard = ({ src, width, cut = false, instant = false }: { src: string; width: number; cut?: boolean; instant?: boolean }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const show = Math.min(
-    interpolate(frame, [0, 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+    instant ? 1 : interpolate(frame, [0, 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
     cut ? 1 : interpolate(frame, [durationInFrames - 6, durationInFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
   );
   return (
