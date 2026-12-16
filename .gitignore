@@ -53,3 +53,4 @@ public/fonts/Qanelas*
 
 # Материалы автора: исходники, мемы, референсы — не в git
 incoming/
+public/local-cofemi/
