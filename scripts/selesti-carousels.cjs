@@ -93,7 +93,7 @@ const L = {
       ${s.items
         .map(
           ([p, name]) => `<div>
-            <div style="height:262px;overflow:hidden;background:${C.sand}"><img src="${PH}/${p}" style="width:100%;height:100%;object-fit:cover;object-position:50% 64%;transform:scale(1.35);transform-origin:50% 64%"></div>
+            <div style="height:262px;overflow:hidden;background:${C.sand}"><img src="${PH}/${p}" style="width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.12);transform-origin:50% 50%"></div>
             <div style="font:500 17px/1 Sans;letter-spacing:.2em;text-transform:uppercase;text-align:center;margin-top:16px;color:${C.ink}">${name}</div>
           </div>`,
         )
@@ -102,7 +102,7 @@ const L = {
   // Подарок/запрос: товар на кремовом фоне, заголовок + одна строка снизу
   pick: (s) => `
     <div style="position:absolute;left:0;right:0;top:0;height:1000px;overflow:hidden">
-      <img class="ph" src="${PH}/${s.photo}" style="object-position:50% 66%;transform:scale(${s.zoom || 1.15});transform-origin:50% 66%">
+      <img class="ph" src="${PH}/${s.photo}" style="object-position:50% 66%;transform:scale(${s.zoom || 1});transform-origin:50% 66%">
     </div>
     <div class="c" style="position:absolute;left:90px;right:90px;top:1040px">
       <div class="k">${s.kicker}</div>
