@@ -93,7 +93,7 @@ const L = {
       ${s.items
         .map(
           ([p, name]) => `<div>
-            <div style="height:262px;overflow:hidden;background:${C.sand}"><img src="${PH}/${p}" style="width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.12);transform-origin:50% 50%"></div>
+            <div style="height:262px;overflow:hidden;background:${C.sand}"><img src="${PH}/${p}" style="width:100%;height:100%;object-fit:cover;object-position:50% 50%"></div>
             <div style="font:500 17px/1 Sans;letter-spacing:.2em;text-transform:uppercase;text-align:center;margin-top:16px;color:${C.ink}">${name}</div>
           </div>`,
         )
