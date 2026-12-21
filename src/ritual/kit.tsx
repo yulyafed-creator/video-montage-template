@@ -619,12 +619,12 @@ export const Wordmark: React.FC<{ delay?: number }> = ({ delay = 0 }) => (
   </div>
 );
 
-/** Кнопка-призыв: кодовое слово в личку. */
+/** Кнопка-призыв: кодовое слово в комментариях. */
 export const CodeWord: React.FC<{
   word: string;
   note?: string;
   delay?: number;
-}> = ({ word, note = "напиши в личку", delay = 0 }) => (
+}> = ({ word, note = "напиши в комментариях", delay = 0 }) => (
   <div style={{ textAlign: "center", ...useReveal(delay) }}>
     <div
       style={{

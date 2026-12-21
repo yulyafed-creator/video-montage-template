@@ -196,7 +196,7 @@ const scenes: Scene[] = [
           </Script>
         </TopBlock>
         <div style={{ position: "absolute", left: 96, right: 96, top: 1180 }}>
-          <CodeWord word="НАБОР" note="напиши в личку — расскажем" delay={18} />
+          <CodeWord word="НАБОР" note="напиши в комментариях — расскажем" delay={18} />
         </div>
       </AbsoluteFill>
     ),

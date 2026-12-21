@@ -6,7 +6,8 @@
 
 Токен бота берётся из переменной окружения TELEGRAM_BOT_TOKEN и никуда не печатается.
 Расписание — docs/selesti-soul/schedule.json: [{"at": "ГГГГ-ММ-ДДTЧЧ:ММ" (Москва),
-"video": "reels/....mp4" или "image": "posts/....jpg", "caption": "..."}]. Подпись — до 1024 знаков.
+"video": "reels/....mp4" или "image": "posts/....jpg" или "album": ["carousels/x/01.jpg", ...],
+"caption": "..."}]. Подпись — до 1024 знаков. "album" — карусель (2–10 фото), подпись у первого фото.
 За один запуск выходит не больше одного поста: самый ранний из тех, чьё время уже наступило.
 Что уже вышло, скрипт определяет по публичной ленте канала: пост, чей текст уже есть в канале,
 не публикуется снова. Пропущенные посты (не старше 3 суток) догоняются при следующем запуске,
@@ -74,6 +75,8 @@ def posted():
 
 
 def key(item):
+    if item.get("album"):
+        return str(Path(item["album"][0]).parent)
     return item.get("video") or item.get("image")
 
 
@@ -122,6 +125,15 @@ def publish(item):
     if item.get("video"):
         msg = api("sendVideo", {"chat_id": CHANNEL, "caption": item["caption"], "supports_streaming": "true",
                                 "width": "1080", "height": "1920"}, {"video": DOCS / item["video"]})
+    elif item.get("album"):
+        photos = item["album"]
+        if not 2 <= len(photos) <= 10:
+            sys.exit(f"В карусели должно быть 2–10 фото: {key(item)}")
+        media = [{"type": "photo", "media": f"attach://p{i}"} for i in range(len(photos))]
+        media[0]["caption"] = item["caption"]
+        res = api("sendMediaGroup", {"chat_id": CHANNEL, "media": json.dumps(media, ensure_ascii=False)},
+                  {f"p{i}": DOCS / f for i, f in enumerate(photos)})
+        msg = res[0]
     else:
         msg = api("sendPhoto", {"chat_id": CHANNEL, "caption": item["caption"]}, {"photo": DOCS / item["image"]})
     log = posted() + [{"video": key(item), "message_id": msg["message_id"],
@@ -157,7 +169,8 @@ def show():
     done = {p["video"] for p in posted()}
     for q in sorted(json.loads(QUEUE.read_text(encoding="utf-8")), key=lambda q: q["at"]):
         mark = "вышел" if key(q) in done else "ждёт"
-        missing = "" if (DOCS / key(q)).exists() else "  НЕТ ФАЙЛА"
+        files = q.get("album") or [key(q)]
+        missing = "" if all((DOCS / f).exists() for f in files) else "  НЕТ ФАЙЛА"
         print(f"{q['at']}  {mark:5}  {key(q)}  {len(q['caption'])} зн.{missing}")
 
 

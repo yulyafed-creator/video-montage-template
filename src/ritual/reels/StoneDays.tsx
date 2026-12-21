@@ -161,7 +161,7 @@ const build = (d: StoneDay): Scene[] => [
           </Script>
         </TopBlock>
         <div style={{ position: "absolute", left: 96, right: 96, top: 1340 }}>
-          <CodeWord word={d.final.code} note="напиши в личку" delay={16} />
+          <CodeWord word={d.final.code} note="напиши в комментариях" delay={16} />
         </div>
       </AbsoluteFill>
     ),
@@ -424,7 +424,7 @@ const giftScenes: Scene[] = [
           </Body>
         </TopBlock>
         <div style={{ position: "absolute", left: 96, right: 96, top: 1250 }}>
-          <CodeWord word="ПОДАРОК" note="напиши в личку" delay={20} />
+          <CodeWord word="ПОДАРОК" note="напиши в комментариях" delay={20} />
         </div>
       </AbsoluteFill>
     ),
