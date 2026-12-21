@@ -67,7 +67,16 @@ const L = {
       <div class="line"></div>
       <div class="b">${s.body}</div>
     </div>
-    ${s.photo ? `<img src="${PH}/${s.photo}" style="position:absolute;left:90px;right:90px;bottom:130px;width:900px;height:${s.h || 470}px;object-fit:cover;object-position:${s.pos || "50% 62%"}">` : ""}`,
+    ${
+      !s.photo
+        ? ""
+        : s.focus
+          ? // focus: [x, y] — доли кадра; эта точка ставится в центр вставки, zoom — увеличение
+            `<div style="position:absolute;left:90px;bottom:130px;width:900px;height:${s.h || 470}px;overflow:hidden">
+              <img src="${PH}/${s.photo}" style="position:absolute;width:${900 * (s.zoom || 1)}px;left:${450 - s.focus[0] * 900 * (s.zoom || 1)}px;top:${(s.h || 470) / 2 - s.focus[1] * 1125 * (s.zoom || 1)}px">
+            </div>`
+          : `<img src="${PH}/${s.photo}" style="position:absolute;left:90px;right:90px;bottom:130px;width:900px;height:${s.h || 470}px;object-fit:cover;object-position:${s.pos || "50% 62%"}">`
+    }`,
   // Список «как выбрать / как заказать»
   list: (s) => `
     <div style="position:absolute;left:90px;right:90px;top:170px">
