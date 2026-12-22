@@ -150,7 +150,7 @@
 "probability": 0.95
 },
 {
-"word": "подъемы",
+"word": "подъёмы",
 "start": 9.475,
 "end": 10.017,
 "probability": 0.95
@@ -903,15 +903,15 @@
 "probability": 0.95
 },
 {
-"word": "вообще",
-"start": 61.367,
-"end": 61.758,
+"word": "Я",
+"start": 61.383,
+"end": 61.467,
 "probability": 0.95
 },
 {
-"word": "Я",
-"start": 61.383,
-"end": 61.45,
+"word": "вообще",
+"start": 61.475,
+"end": 61.767,
 "probability": 0.95
 },
 {
