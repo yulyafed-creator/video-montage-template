@@ -124,11 +124,11 @@ export const NachaloCut = () => {
 /** Как в примере автора: фото парят в воздухе за спиной, разная глубина и наклон. */
 const AIR = [
   // дальние - мельче и чуть размыты, ближние - резкие; все пять фото разные
-  { src: "f3.jpg", at: -5, x: 205, y: 300, w: 300, h: 386, rx: 6, ry: 22, rz: -8, blur: 0, pos: "65% 48%" },
-  { src: "f1.jpg", at: 15, x: 890, y: 335, w: 292, h: 376, rx: 5, ry: -22, rz: 7, blur: 0, pos: "50% 20%" },
-  { src: "f4.jpg", at: 35, x: 555, y: 200, w: 236, h: 296, rx: 8, ry: -12, rz: 3, blur: 1.2, pos: "48% 52%" },
-  { src: "f5.jpg", at: 55, x: 168, y: 745, w: 268, h: 344, rx: -5, ry: 26, rz: 5, blur: 0, pos: "40% 22%" },
-  { src: "f2.jpg", at: 75, x: 905, y: 765, w: 226, h: 290, rx: -4, ry: -26, rz: -5, blur: 1, pos: "62% 36%" },
+  { src: "f3.jpg", at: -5, x: 232, y: 412, w: 238, h: 306, rx: 6, ry: 22, rz: -5, blur: 0, pos: "65% 48%" },
+  { src: "f1.jpg", at: 15, x: 850, y: 420, w: 232, h: 300, rx: 5, ry: -22, rz: 5, blur: 0, pos: "50% 20%" },
+  { src: "f4.jpg", at: 35, x: 545, y: 352, w: 190, h: 236, rx: 8, ry: -12, rz: 2, blur: 1.2, pos: "48% 52%" },
+  { src: "f5.jpg", at: 55, x: 222, y: 762, w: 214, h: 276, rx: -5, ry: 26, rz: 4, blur: 0, pos: "40% 22%" },
+  { src: "f2.jpg", at: 75, x: 866, y: 770, w: 200, h: 258, rx: -4, ry: -26, rz: -4, blur: 1, pos: "62% 36%" },
 ];
 export const NachaloAir = () => {
   const frame = useCurrentFrame();
@@ -146,7 +146,7 @@ export const NachaloAir = () => {
           const side = c.x < 540 ? -1 : 1;
           const x = 540 + (c.x - 540) * (0.35 + 0.65 * p) + side * (t * 0.07 * far + leave * 900);
           const y = c.y + Math.sin((frame + i * 31) / 26) * 13 * far;
-          const z = -1500 * (1 - p) + t * 0.9 * far;
+          const z = -1500 * (1 - p) + t * 0.3 * far;
           return (
             <div key={`${c.src}${c.at}`} style={{ position: "absolute", left: x - c.w / 2, top: y - c.h / 2, width: c.w, height: c.h, transform: `translateZ(${z}px) rotateX(${c.rx}deg) rotateY(${c.ry - side * (1 - p) * 40 + Math.sin((frame + i * 20) / 30) * 4}deg) rotateZ(${c.rz * p + Math.sin((frame + i * 17) / 34) * 1.6}deg)`, opacity: Math.min(1, t / 5), filter: `blur(${c.blur + (1 - Math.min(1, p)) * 9}px)`, borderRadius: 20, overflow: "hidden", boxShadow: "0 40px 90px rgba(0,0,0,.6), 0 0 0 3px rgba(231,220,201,.55)" }}>
               <Img src={A(c.src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: c.pos, filter: c.blur ? `${grade} brightness(.8)` : grade }} />
