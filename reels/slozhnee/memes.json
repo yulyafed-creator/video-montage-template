@@ -1,0 +1,30 @@
+[
+ {
+  "start": 20.27,
+  "end": 24.33,
+  "file": "../../incoming/memes/cuckoo-sleep.jpg",
+  "name": "Чтобы Кукушечка высыпалась куда надо",
+  "cut": true
+ },
+ {
+  "start": 38.68,
+  "end": 44.2,
+  "file": "../../incoming/memes/reappear.jpg",
+  "name": "Я, появляющийся в жизни людей после исчезновения",
+  "cut": true
+ },
+ {
+  "start": 60.25,
+  "end": 63.57,
+  "file": "../../incoming/memes/cat-violence.jpg",
+  "name": "Я сейчас выберу насилие",
+  "cut": true
+ },
+ {
+  "start": 71.53,
+  "end": 75.57,
+  "file": "../../incoming/memes/nerve-cells.jpg",
+  "name": "ало это нервные клетки? вы пропадаете",
+  "cut": true
+ }
+]
