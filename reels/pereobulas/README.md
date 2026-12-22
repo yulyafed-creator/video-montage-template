@@ -8,10 +8,14 @@
 - `memes.json` — новые мемы с досок: кот «да ничего, держусь (памагити)» (ничего не вышло, плохие ночи), «найди баланс и не урони обратно» (что принесёт сегодняшний день), хорёк «садись, мне поныть надо» (ребёнок требует маму), «Это не бардак. Это месторождение» (накупила гаджетов). Все кончаются на склейке.
 - Хук — крупный жирный сверху, повторяет первую фразу (субтитры скрыты).
 
-    .venv/bin/python scripts/import-video.py incoming/src/IMG_3705-fast.mp4 --transcript reels/pereobulas/words-fast.json --keep reels/pereobulas/keep-fast.json --memes reels/pereobulas/memes.json --hook "я мама 10-месячного малыша. / вот в чём я / *переобулась*" --hook-until 4.17 --hook-replaces-captions
+    .venv/bin/python scripts/import-video.py incoming/src/IMG_3705-smooth.mp4 --transcript reels/pereobulas/words-fast.json --keep reels/pereobulas/keep-fast.json --memes reels/pereobulas/memes.json --hook "я мама 10-месячного малыша. / вот в чём я / *переобулась*" --hook-until 4.17 --hook-replaces-captions
 
 v1 (22.12.2026), 74,7 с.
 
 v2 (22.12.2026): заголовок вернули в стиль «Стыда» — с засечками, «переобулась» курсивом, уголки (hookStyle serif-corners из профиля). Крупный жирный заголовок сверху автору не понравился.
 
 v3 (22.12.2026): автору не хватало контраста — высветление заменено на `eq=gamma=1.26:contrast=1.12:saturation=1.1`. `contrast=1.22` проваливал салон машины в черноту.
+
+v4 (22.12.2026): контраст чуть меньше и без рывков. Рывки давало ускорение `setpts=PTS/1.2 -r 30`: выбрасывался каждый шестой кадр. Теперь исходник ускоряет `scripts/speed-up.py`:
+
+    .venv/bin/python scripts/speed-up.py incoming/src/IMG_3705.mp4 incoming/src/IMG_3705-smooth.mp4 --speed 1.2 --eq "gamma=1.27:contrast=1.06:saturation=1.08"
