@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { FPS, H, W } from "./tokens";
 import { PostCard } from "./PostCard";
+import { lightReels } from "./light/LightReels";
 import {
   Apatite,
   Gift,
@@ -32,6 +33,15 @@ const common = {
 
 export const RitualCompositions = () => (
   <>
+    {lightReels.map((r) => (
+      <Composition
+        key={r.id}
+        id={r.id}
+        component={r.component}
+        durationInFrames={r.frames}
+        {...common}
+      />
+    ))}
     <Composition
       id="Selesti-1-Stones"
       component={StonesReel}

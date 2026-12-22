@@ -143,7 +143,7 @@ const carousels = require(path.join(ROOT, "docs/selesti-soul/carousels/carousels
     for (const [i, s] of car.slides.entries()) {
       const n = car.slides.length;
       const html = `<!doctype html><meta charset="utf-8"><style>${css}</style>
-        <div class="s" style="background:${s.bg || C.cream}">${L[s.layout](s)}${num(i + 1, n, s.light)}${s.layout === "grid" || s.chip ? "" : wm(s.light)}</div>`;
+        <div class="s" style="background:${s.bg || C.cream}">${L[s.layout](s)}${n > 1 ? num(i + 1, n, s.light) : ""}${s.layout === "grid" || s.chip ? "" : wm(s.light)}</div>`;
       const tmp = path.join(dir, "_slide.html");
       fs.writeFileSync(tmp, html);
       await page.goto("file://" + tmp, { waitUntil: "load" });

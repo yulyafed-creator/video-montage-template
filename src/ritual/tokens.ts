@@ -41,3 +41,16 @@ export const H = 1920;
 
 /** Длительность доли такта в кадрах. */
 export const beat = (bpm: number) => (60 / bpm) * FPS;
+
+/** Светлый «журнальный» стиль (утверждён 20–21.12.2026): посты, карусели и светлые рилс. */
+export const light = {
+  cream: "#F5F0E9",
+  sand: "#E9E1D5",
+  ink: "#2B2622",
+  mute: "#6E655C",
+  gold: "#A88A5A",
+  panel: "rgba(245,240,233,.94)",
+} as const;
+
+/** Видео с телефона в светлых рилс: только общая мягкая коррекция, без масок. */
+export const lightGrade = "brightness(1.03) contrast(1.02) saturate(.98)";
