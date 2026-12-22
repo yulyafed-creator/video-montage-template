@@ -10,4 +10,6 @@
 
     .venv/bin/python scripts/speed-up.py incoming/src/IMG_3710.mp4 incoming/src/IMG_3710-smooth.mp4 --speed 1.2 --eq "gamma=1.27:contrast=1.06:saturation=1.08"
     bash reels/slozhnee/build.sh
-    bash scripts/render-reel.sh <композиция> out/slozhnee-v1.mp4
+    bash scripts/render-reel.sh <композиция> out/slozhnee-v2.mp4
+
+v2 (22.12.2026): автор услышала запинки ближе к концу. Вырезаны «бля, эм» и «эм» перед «реальность такова» и «менталка», «э-э» перед «по максимуму», «то-о» перед «очень часто», ещё пять «м-м» по ролику, повтор «это было прям» и хвост «или» перед «вывести». Найдены `scripts/find-fillers.py` и расшифровкой каждого отрезка отдельно.

@@ -182,37 +182,37 @@
 {
 "word": "утра",
 "start": 11.117,
-"end": 11.808,
+"end": 11.725,
 "probability": 0.95
 },
 {
 "word": "это",
-"start": 11.825,
-"end": 11.917,
+"start": 12.4,
+"end": 12.517,
 "probability": 0.95
 },
 {
 "word": "было",
-"start": 11.917,
-"end": 12.075,
+"start": 12.517,
+"end": 12.6,
 "probability": 0.95
 },
 {
 "word": "прям",
-"start": 12.092,
-"end": 12.633,
+"start": 12.6,
+"end": 12.767,
 "probability": 0.95
 },
 {
 "word": "норма,",
-"start": 12.633,
-"end": 13.017,
+"start": 12.767,
+"end": 13.025,
 "probability": 0.95
 },
 {
 "word": "для",
-"start": 13.017,
-"end": 13.058,
+"start": 13.025,
+"end": 13.083,
 "probability": 0.95
 },
 {
@@ -319,13 +319,13 @@
 },
 {
 "word": "и",
-"start": 18.825,
-"end": 19.158,
+"start": 18.842,
+"end": 19.125,
 "probability": 0.95
 },
 {
 "word": "мне",
-"start": 19.175,
+"start": 19.5,
 "end": 19.6,
 "probability": 0.95
 },
@@ -416,7 +416,7 @@
 {
 "word": "что",
 "start": 23.7,
-"end": 24.2,
+"end": 23.783,
 "probability": 0.95
 },
 {
@@ -439,8 +439,8 @@
 },
 {
 "word": "и",
-"start": 25.158,
-"end": 28.567,
+"start": 28.533,
+"end": 28.6,
 "probability": 0.95
 },
 {
@@ -610,8 +610,8 @@
 },
 {
 "word": "То",
-"start": 38.558,
-"end": 38.7,
+"start": 38.708,
+"end": 38.775,
 "probability": 0.95
 },
 {
@@ -659,12 +659,12 @@
 {
 "word": "что",
 "start": 40.233,
-"end": 40.45,
+"end": 40.417,
 "probability": 0.95
 },
 {
 "word": "теперь",
-"start": 40.983,
+"start": 41.55,
 "end": 41.642,
 "probability": 0.95
 },
@@ -903,15 +903,15 @@
 "probability": 0.95
 },
 {
-"word": "Я",
-"start": 60.958,
-"end": 61.358,
-"probability": 0.95
-},
-{
 "word": "вообще",
 "start": 61.367,
 "end": 61.758,
+"probability": 0.95
+},
+{
+"word": "Я",
+"start": 61.383,
+"end": 61.45,
 "probability": 0.95
 },
 {
@@ -1047,14 +1047,14 @@
 "probability": 0.95
 },
 {
-"word": "Меня",
+"word": "меня",
 "start": 68.483,
 "end": 68.617,
 "probability": 0.95
 },
 {
 "word": "вывести",
-"start": 69.242,
+"start": 69.292,
 "end": 69.475,
 "probability": 0.95
 },
@@ -1115,7 +1115,7 @@
 {
 "word": "мне",
 "start": 73.35,
-"end": 73.875,
+"end": 73.567,
 "probability": 0.95
 },
 {
@@ -1191,7 +1191,7 @@
 "probability": 0.95
 },
 {
-"word": "Я",
+"word": "я",
 "start": 77.433,
 "end": 77.583,
 "probability": 0.95
@@ -1221,7 +1221,7 @@
 "probability": 0.95
 },
 {
-"word": "Я",
+"word": "я",
 "start": 78.5,
 "end": 78.775,
 "probability": 0.95
@@ -1251,16 +1251,16 @@
 "probability": 0.95
 },
 {
-"word": "Меня",
-"start": 80.15,
-"end": 80.617,
+"word": "меня",
+"start": 80.633,
+"end": 80.775,
 "lead": true,
 "probability": 0.95
 },
 {
 "word": "всё",
-"start": 80.617,
-"end": 80.85,
+"start": 80.783,
+"end": 80.867,
 "lead": true,
 "probability": 0.95
 },
@@ -1273,7 +1273,7 @@
 },
 {
 "word": "Просто",
-"start": 81.342,
+"start": 81.817,
 "end": 81.917,
 "probability": 0.95
 },
@@ -1350,20 +1350,14 @@
 "probability": 0.95
 },
 {
-"word": "то",
-"start": 85.8,
-"end": 87.092,
-"probability": 0.95
-},
-{
 "word": "очень",
-"start": 87.9,
-"end": 88.025,
+"start": 87.917,
+"end": 88.067,
 "probability": 0.95
 },
 {
 "word": "часто",
-"start": 88.033,
+"start": 88.075,
 "end": 88.242,
 "probability": 0.95
 },
@@ -1527,8 +1521,8 @@
 },
 {
 "word": "по",
-"start": 98.267,
-"end": 98.858,
+"start": 98.833,
+"end": 98.9,
 "probability": 0.95
 },
 {
@@ -1659,20 +1653,20 @@
 },
 {
 "word": "но,",
-"start": 107.608,
-"end": 107.833,
+"start": 108.8,
+"end": 108.883,
 "probability": 0.95
 },
 {
 "word": "к",
-"start": 108.8,
-"end": 108.992,
+"start": 108.892,
+"end": 108.95,
 "probability": 0.95
 },
 {
 "word": "сожалению,",
-"start": 109.0,
-"end": 109.225,
+"start": 108.958,
+"end": 109.25,
 "probability": 0.95
 },
 {
