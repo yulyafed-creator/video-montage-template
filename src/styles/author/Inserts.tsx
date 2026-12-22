@@ -335,3 +335,41 @@ export const FinalWord = ({
     </div>
   );
 };
+
+/** Крупная цифра пункта («первое», «второе», «третье») в стиле заголовка: засечки и уголки. */
+export const NumberMark = ({ n, top = 1190 }: { n: number; top?: number }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const fade = useFade();
+  const pop = spring({ frame, fps, config: { damping: 15, stiffness: 170 } });
+  const line = "3px solid #E7DCC9";
+  const corners = [
+    { left: 0, top: 0, borderLeft: line, borderTop: line },
+    { right: 0, top: 0, borderRight: line, borderTop: line },
+    { left: 0, bottom: 0, borderLeft: line, borderBottom: line },
+    { right: 0, bottom: 0, borderRight: line, borderBottom: line },
+  ];
+  return (
+    <div style={{ position: "absolute", left: "50%", top, width: 230, height: 270, translate: "-50% -50%", scale: String(0.8 + 0.2 * pop), opacity: fade }}>
+      {corners.map((corner, i) => (
+        <div key={i} style={{ position: "absolute", width: 38, height: 38, ...corner }} />
+      ))}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "grid",
+          placeItems: "center",
+          fontFamily: "HookSerif",
+          fontSize: 230,
+          lineHeight: 1,
+          color: "#F7F1E8",
+          fontVariantNumeric: "lining-nums",
+          textShadow: "0 4px 24px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.7)",
+        }}
+      >
+        {n}
+      </div>
+    </div>
+  );
+};

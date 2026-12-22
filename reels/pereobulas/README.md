@@ -8,7 +8,7 @@
 - `memes.json` — новые мемы с досок: кот «да ничего, держусь (памагити)» (ничего не вышло, плохие ночи), «найди баланс и не урони обратно» (что принесёт сегодняшний день), хорёк «садись, мне поныть надо» (ребёнок требует маму), «Это не бардак. Это месторождение» (накупила гаджетов). Все кончаются на склейке.
 - Хук — крупный жирный сверху, повторяет первую фразу (субтитры скрыты).
 
-    .venv/bin/python scripts/import-video.py incoming/src/IMG_3705-smooth.mp4 --transcript reels/pereobulas/words-fast.json --keep reels/pereobulas/keep-fast.json --memes reels/pereobulas/memes.json --hook "я мама 10-месячного малыша. / вот в чём я / *переобулась*" --hook-until 4.17 --hook-replaces-captions
+    .venv/bin/python scripts/import-video.py incoming/src/IMG_3705-smooth.mp4 --transcript reels/pereobulas/words-fast.json --keep reels/pereobulas/keep-fast.json --memes reels/pereobulas/memes.json --inserts reels/pereobulas/inserts.json --hook "я мама 10-месячного малыша. / вот в чём я / *переобулась*" --hook-until 4.17 --hook-replaces-captions
 
 v1 (22.12.2026), 74,7 с.
 
@@ -19,3 +19,5 @@ v3 (22.12.2026): автору не хватало контраста — выс�
 v4 (22.12.2026): контраст чуть меньше и без рывков. Рывки давало ускорение `setpts=PTS/1.2 -r 30`: выбрасывался каждый шестой кадр. Теперь исходник ускоряет `scripts/speed-up.py`:
 
     .venv/bin/python scripts/speed-up.py incoming/src/IMG_3705.mp4 incoming/src/IMG_3705-smooth.mp4 --speed 1.2 --eq "gamma=1.27:contrast=1.06:saturation=1.08"
+
+v5 (22.12.2026): крупные цифры 1, 2, 3 на «первое», «второе», «третье» (`inserts.json`, `NumberMark`); мем про гаджеты начинается после цифры 3. В v3 и v4 были битые кадры от рендера в несколько потоков - рендерить `scripts/render-reel.sh`.
