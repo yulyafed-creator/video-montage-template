@@ -8,6 +8,8 @@
 - `memes.json` — новые мемы с досок: кот «да ничего, держусь (памагити)» (ничего не вышло, плохие ночи), «найди баланс и не урони обратно» (что принесёт сегодняшний день), хорёк «садись, мне поныть надо» (ребёнок требует маму), «Это не бардак. Это месторождение» (накупила гаджетов). Все кончаются на склейке.
 - Хук — крупный жирный сверху, повторяет первую фразу (субтитры скрыты).
 
-    .venv/bin/python scripts/import-video.py incoming/src/IMG_3705-fast.mp4 --transcript reels/pereobulas/words-fast.json --keep reels/pereobulas/keep-fast.json --memes reels/pereobulas/memes.json --hook "я мама 10-месячного малыша. / вот в чём / я переобулась" --hook-until 4.17 --hook-replaces-captions --set hookStyle='"plain"' --set hookY=440 --set hookSize=74
+    .venv/bin/python scripts/import-video.py incoming/src/IMG_3705-fast.mp4 --transcript reels/pereobulas/words-fast.json --keep reels/pereobulas/keep-fast.json --memes reels/pereobulas/memes.json --hook "я мама 10-месячного малыша. / вот в чём я / *переобулась*" --hook-until 4.17 --hook-replaces-captions
 
 v1 (22.12.2026), 74,7 с.
+
+v2 (22.12.2026): заголовок вернули в стиль «Стыда» — с засечками, «переобулась» курсивом, уголки (hookStyle serif-corners из профиля). Крупный жирный заголовок сверху автору не понравился.
