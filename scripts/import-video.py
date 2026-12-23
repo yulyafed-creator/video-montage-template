@@ -232,6 +232,22 @@ def camera_motion(cfg, captions, fps, total):
     Между сменами кадр едва заметно наезжает, чтобы не стоять. Иначе — прежнее
     приближение в начале ролика.
     """
+    if cfg.get("cameraPlan"):
+        # Режиссёрский план: [[секунда, масштаб, длительность перехода], ...]; 0 - смена плана встык
+        # (ставить на склейку), 0,4-0,8 - плавно, 2-3 - медленный наезд. Между сменами лёгкий дрейф.
+        drift = cfg.get("breatheDrift", 0.025) * 0.6
+        plan, clean_f, clean_v = cfg["cameraPlan"], [], []
+        for i, (t, level, ramp) in enumerate(plan):
+            a = round(t * fps)
+            b = round(plan[i + 1][0] * fps) if i + 1 < len(plan) else total
+            top = a + max(0, round(ramp * fps))
+            if i and top > a:
+                clean_f.append(a); clean_v.append(clean_v[-1])
+            clean_f.append(min(top, b - 1)); clean_v.append(level)
+            clean_f.append(b - 1); clean_v.append(round(level * (1 + drift * min(1, (b - top) / fps / 3)), 4))
+        pairs = [(f, v) for k, (f, v) in enumerate(zip(clean_f, clean_v)) if not k or f > clean_f[k - 1]]
+        return (f'interpolate(frame,{json.dumps([f for f, _ in pairs])},{json.dumps([v for _, v in pairs])},'
+                '{easing:Easing.inOut(Easing.sin),extrapolateLeft:"clamp",extrapolateRight:"clamp"})')
     if cfg.get("cameraMotion") != "breathe":
         return (f'interpolate(frame,[0,{max(1, round(cfg["openingZoomSeconds"]*fps))}],[1,{cfg["openingZoom"]}],'
                 '{easing:Easing.bezier(.16,1,.3,1),extrapolateLeft:"clamp",extrapolateRight:"clamp"})')

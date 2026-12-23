@@ -169,14 +169,18 @@ export const Link = ({ t, first, second, join, hide, a, b, r }: { t: number; fir
 };
 
 type Props<T> = T extends (p: infer Q) => unknown ? Omit<Q, "t"> : never;
-export type Story = { jumps?: Props<typeof Jump>[]; hits?: Props<typeof Hits>[]; snow?: Props<typeof Snowball>[]; links?: Props<typeof Link>[] };
+export type Story = { jumps?: Props<typeof Jump>[]; hits?: (Props<typeof Hits> & { size?: number })[]; snow?: Props<typeof Snowball>[]; links?: Props<typeof Link>[] };
 
 export const DotStory = ({ jumps = [], hits = [], snow = [], links = [] }: Story) => {
   const t = useCurrentFrame() / FPS;
   return (
     <svg width={1080} height={1920} viewBox="0 0 1080 1920" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", inset: 0 }}>
       {jumps.map((x, i) => <Jump key={`j${i}`} t={t} {...x} />)}
-      {hits.map((x, i) => <Hits key={`h${i}`} t={t} {...x} />)}
+      {hits.map((x, i) => (
+        <g key={`h${i}`} transform={`translate(${x.at.x} ${x.at.y}) scale(${x.size ?? 1}) translate(${-x.at.x} ${-x.at.y})`}>
+          <Hits t={t} {...x} />
+        </g>
+      ))}
       {snow.map((x, i) => <Snowball key={`s${i}`} t={t} {...x} />)}
       {links.map((x, i) => <Link key={`l${i}`} t={t} {...x} />)}
     </svg>
