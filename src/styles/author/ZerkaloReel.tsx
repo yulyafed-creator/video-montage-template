@@ -1,3 +1,4 @@
+import { PlushTitle } from "./PlushTitle";
 import { SceneReel } from "./SceneReel";
 import { Draw, Ink, io, Man, mix, out, oval, ring, Scene, u, useT, type Pt } from "./Sketch";
 
@@ -94,7 +95,7 @@ const Scales = () => {
 };
 
 /** «Займётесь своей самоценностью»: с булыжника сбивают лишнее, внутри алмаз. */
-const Gem = () => {
+const Gem = ({ b: end = 10.62 }: { b?: number }) => {
   const t = useT();
   const hits = [9.2, 9.45, 9.7];
   const n = hits.filter((h) => t >= h).length;
@@ -105,7 +106,7 @@ const Gem = () => {
   const shell: Pt[][] = [[[-2, -84], [-46, -78], [-84, -40], [-88, 8], [-52, 66], [-2, 92]], [[-2, 92], [44, 74], [86, 22]], [[86, 22], [80, -44], [38, -80], [-2, -84]]];
   const chisel = hits.reduce((s, h) => Math.max(s, 1 - Math.abs(t - h) / 0.1), 0);
   return (
-    <Scene a={8.75} b={10.62}>
+    <Scene a={8.75} b={end}>
       {shell.map((pts, i) => {
         const f = Math.max(0, t - hits[i]);
         const d = [-0.3, 0.35, 0.7][i];
@@ -346,13 +347,22 @@ const BEHIND: [number, number][] = [[382, 484], [731, 837]];
 /** v3 с мемами: корона позже, проекция на том же месте. */
 const BEHIND_MEMES: [number, number][] = [[447, 515], [731, 837]];
 
+/** v4: плавающие плюшевые слова за головой - вопрос в начале и ответ на «сами себя не полюбите». */
+const Letters = ({ dir }: { dir: string }) => (
+  <>
+    <PlushTitle dir={`${dir}/abc/title`} sizes={[[175, 244], [160, 244], [172, 244], [226, 244], [171, 244], [163, 244], [159, 244], [147, 244]]} size={172} cx={540} cy={345} k={0.88} from={0} to={3.36} gapAfter={[1]} early={0.3} />
+    <PlushTitle dir={`${dir}/abc/self`} sizes={[[267, 319], [247, 319], [266, 319], [251, 319]]} size={225} cx={560} cy={352} k={0.93} from={10.1} to={11.95} step={0.08} />
+  </>
+);
+
 /** memes - вариант v3: мемы в основе (12,1-14,9; 20,9-23,87; 32,88-35,3), сценки между ними. */
-export const ZerkaloReel = ({ dir, person = true, memes = false, ink }: { dir: string; person?: boolean; memes?: boolean; ink?: number }) => (
+export const ZerkaloReel = ({ dir, person = true, memes = false, letters = false, ink }: { dir: string; person?: boolean; memes?: boolean; letters?: boolean; ink?: number }) => (
   <SceneReel
     dir={dir}
     person={person}
     ink={ink}
-    behind={memes ? BEHIND_MEMES : BEHIND}
+    behind={letters ? [[0, 102], [302, 360], ...BEHIND_MEMES] : memes ? BEHIND_MEMES : BEHIND}
+    title={letters ? <Letters dir={dir} /> : null}
     back={
       <>
         {memes ? <Crown a={14.93} land={15.18} b={17.15} words={[15.18, 15.3, 15.42, 15.54, 15.66]} /> : <Crown />}
@@ -361,10 +371,10 @@ export const ZerkaloReel = ({ dir, person = true, memes = false, ink }: { dir: s
     }
     front={
       <>
-        <Daisy />
+        {letters ? null : <Daisy />}
         <Peg />
         <Scales />
-        <Gem />
+        <Gem b={letters ? 10.14 : undefined} />
         <Mirror />
         {memes ? null : <Kick />}
         <Coins b={memes ? 31.2 : undefined} />

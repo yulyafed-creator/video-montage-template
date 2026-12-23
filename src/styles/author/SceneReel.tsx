@@ -9,11 +9,12 @@ const Me = ({ dir, behind }: { dir: string; behind: [number, number][] }) => {
 };
 
 /** Рисованный ролик: основа, сценки за ведущей, вырезанная ведущая на кадрах behind, сценки спереди. */
-export const SceneReel = ({ dir, person, behind, back, front, ink }: { ink?: number; dir: string; person: boolean; behind: [number, number][]; back: ReactNode; front: ReactNode }) => (
+export const SceneReel = ({ dir, person, behind, back, front, ink, title }: { ink?: number; title?: ReactNode; dir: string; person: boolean; behind: [number, number][]; back: ReactNode; front: ReactNode }) => (
   <AbsoluteFill>
     <OffthreadVideo src={staticFile(`${dir}/base.mp4`)} muted />
     <Html5Audio src={staticFile(`${dir}/base.mp4`)} />
     <Clock>
+      {title}
       <Page ink={ink}>{back}</Page>
       {person ? <Me dir={dir} behind={behind} /> : null}
       <Page ink={ink}>{front}</Page>
