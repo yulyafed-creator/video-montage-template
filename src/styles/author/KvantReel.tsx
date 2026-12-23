@@ -1,4 +1,5 @@
 import { AbsoluteFill, Html5Audio, Img, OffthreadVideo, random, staticFile, useCurrentFrame } from "remotion";
+import { PlushTitle } from "./PlushTitle";
 import { Clock, Draw, Ink, io, Man, mix, out, oval, Page, ring, Scene, u, useT, type Pt } from "./Sketch";
 
 // «Квантовые скачки» v4 (23.12.2026): одна фраза - одна сценка, предмет что-то делает.
@@ -501,32 +502,41 @@ const Leap = () => {
 /** Кадры, где рисунок за ведущей: на них нужна вырезка cut-person.py. */
 export const BEHIND: [number, number][] = [[66, 84], [508, 538], [594, 730], [866, 902], [1030, 1098]];
 
-const Me = ({ dir }: { dir: string }) => {
+const Me = ({ dir, behind }: { dir: string; behind: [number, number][] }) => {
   const frame = useCurrentFrame();
-  if (!BEHIND.some(([a, b]) => frame >= a && frame < b)) return null;
+  if (!behind.some(([a, b]) => frame >= a && frame < b)) return null;
   return <Img src={staticFile(`${dir}/${String(frame).padStart(4, "0")}.png`)} style={{ position: "absolute", width: 1080, height: 1920 }} />;
 };
 
-export const KvantReel = ({ dir, person = true }: { dir: string; person?: boolean }) => (
+/** v5: мемы в основе (3,62-6,63; 16,95-19,77; 31,1-34), плюшевый заголовок на первой фразе, рисунки 50%. */
+const BEHIND_MEMES: [number, number][] = [[0, 61], ...BEHIND.filter(([a]) => a !== 508)];
+
+export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7 }: { dir: string; person?: boolean; memes?: boolean; ink?: number }) => (
   <AbsoluteFill>
     <OffthreadVideo src={staticFile(`${dir}/base.mp4`)} muted />
     <Html5Audio src={staticFile(`${dir}/base.mp4`)} />
     <Clock>
-      <Page ink={0.7}>
+      {memes ? (
+        <>
+          <PlushTitle dir={`${dir}/abc/t2`} sizes={[[189, 244], [192, 244], [204, 244], [178, 244], [192, 244], [194, 244]]} size={172} cx={540} cy={356} k={0.36} from={0} to={2.02} early={0.25} />
+          <PlushTitle dir={`${dir}/abc/t1`} sizes={[[192, 244], [189, 244], [204, 244], [193, 244], [174, 244], [206, 244], [189, 244], [229, 244], [176, 244]]} size={172} cx={540} cy={272} k={0.36} from={0} to={2.02} early={0.35} step={0.04} />
+        </>
+      ) : null}
+      <Page ink={ink}>
         <Earth />
-        <Drops />
+        {memes ? null : <Drops />}
         <Snow />
         <Jar />
         <Heart />
       </Page>
-      {person ? <Me dir={`${dir}/me`} /> : null}
-      <Page ink={0.7}>
-        <Portals />
-        <Feed />
+      {person ? <Me dir={`${dir}/me`} behind={memes ? BEHIND_MEMES : BEHIND} /> : null}
+      <Page ink={ink}>
+        {memes ? null : <Portals />}
+        {memes ? null : <Feed />}
         <Battery />
         <Target />
         <Hat />
-        <Alarm />
+        {memes ? null : <Alarm />}
         <Brain />
         <Magnet />
         <Door />

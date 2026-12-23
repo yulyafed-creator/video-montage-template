@@ -25,3 +25,7 @@ v4 (23.12.2026), второй бриф автора: v2 и v3 хуже перв�
     BITRATE=9M bash scripts/render-reel.sh Kvant4 out/kvantovye-v4.mp4
     # второй проход сдвигает звук на 0,04 с - вернуть дорожку первой сборки:
     ffmpeg -i out/kvantovye-v4.mp4 -i out/kvantovye-v1.mp4 -map 0:v -map 1:a -c copy -movflags +faststart out/готово.mp4
+
+v5 (23.12.2026), по образцу «не любят» v6: родной тон без высветления (`prepare-v5.sh`), плюшевый заголовок «КВАНТОВЫЕ СКАЧКИ» первые 2 с, три мема (`memes-v5.json`: «новая кринж история», «каждая капля создаёт океан», кот с часами), 11 сценок между ними, рисунки 50%, тихие звуки (`sfx-v5.json`). Сценки «порталы», «лента», «капли», «будильник» заменены мемами и заголовком. Сборка: `build-v5.sh` -> вырезка (0-60, 66-83, 594-729, 866-901, 1030-1097) -> Kvant5 -> звук основы -> `scripts/sfx-mix.py`.
+
+    .venv/bin/python scripts/plush-letters.py "КВАНТОВЫЕ" public/projects/Kvant5/abc/t1 --color DCC3A1 --size 172 --narrow 0.7   # и "СКАЧКИ" в t2

@@ -1,0 +1,207 @@
+[
+{
+"t": 0,
+"kind": "riser",
+"gain": 1
+},
+{
+"t": 1.72,
+"kind": "whoosh",
+"gain": 0.7
+},
+{
+"t": 2.38,
+"kind": "thud",
+"gain": 0.9
+},
+{
+"t": 3.62,
+"kind": "pop",
+"gain": 0.8
+},
+{
+"t": 9.45,
+"kind": "tick",
+"gain": 0.6
+},
+{
+"t": 10.72,
+"kind": "chime",
+"gain": 0.55
+},
+{
+"t": 12.52,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 12.87,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 13.1,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 13.42,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 16.95,
+"kind": "pop",
+"gain": 0.8
+},
+{
+"t": 20.2,
+"kind": "whoosh",
+"gain": 0.5
+},
+{
+"t": 23.9,
+"kind": "whoosh",
+"gain": 1
+},
+{
+"t": 25.32,
+"kind": "tick",
+"gain": 0.9
+},
+{
+"t": 25.55,
+"kind": "tick",
+"gain": 0.9
+},
+{
+"t": 25.75,
+"kind": "spring",
+"gain": 0.6
+},
+{
+"t": 27.6,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 27.832,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 28.035,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 28.23,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 28.42,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 28.606,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 28.789,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 28.97,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 29.15,
+"kind": "tick",
+"gain": 0.45
+},
+{
+"t": 29.62,
+"kind": "spring",
+"gain": 0.6
+},
+{
+"t": 31.1,
+"kind": "pop",
+"gain": 0.8
+},
+{
+"t": 35.66,
+"kind": "chime",
+"gain": 0.5
+},
+{
+"t": 40.9,
+"kind": "spring",
+"gain": 0.5
+},
+{
+"t": 41.5,
+"kind": "tick",
+"gain": 0.6
+},
+{
+"t": 42,
+"kind": "tick",
+"gain": 0.6
+},
+{
+"t": 42.4,
+"kind": "tick",
+"gain": 0.6
+},
+{
+"t": 45.25,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 45.72,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 46.1,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 46.5,
+"kind": "tick",
+"gain": 1
+},
+{
+"t": 47.8,
+"kind": "whoosh",
+"gain": 0.6
+},
+{
+"t": 52.9,
+"kind": "tick",
+"gain": 0.7
+},
+{
+"t": 53.28,
+"kind": "pop",
+"gain": 1
+},
+{
+"t": 56.02,
+"kind": "whoosh",
+"gain": 0.9
+},
+{
+"t": 56.74,
+"kind": "thud",
+"gain": 0.8
+}
+]
