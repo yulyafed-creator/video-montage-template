@@ -452,9 +452,9 @@ const Lock = () => {
   const inn = io(u(t, 52.72, 52.98));
   const turn = io(u(t, 53.08, 53.26));
   const pop = t > 53.28 ? 34 * (1 - Math.exp(-(t - 53.28) * 16) * Math.cos((t - 53.28) * 26)) : 0;
-  const [cx, y] = [905, 372];
+  const [cx, y] = [905, 404];
   const hit = ring(t - 53.28, 7, 46, 9);
-  const ky = mix(700, 524, inn);
+  const ky = mix(716, 556, inn);
   const flat = Math.cos(turn * Math.PI * 0.92);
   return (
     <Scene a={52.05} b={54.1}>
@@ -484,16 +484,16 @@ const Leap = () => {
   const f = u(t, 56.05, 56.74);
   const crouch = io(u(t, 55.88, 56.0)) * (1 - u(t, 56.02, 56.08));
   const land = t - 56.74;
-  const pos = (q: number): Pt => [mix(190, 925, q), mix(690, 560, q) - 4 * 330 * q * (1 - q)];
+  const pos = (q: number): Pt => [mix(190, 925, q), mix(690, 560, q) - 4 * 285 * q * (1 - q)];
   const [x, y] = f > 0 ? pos(f) : [mix(92, 190, io(run)), 690 - Math.abs(Math.sin(run * 20)) * 10];
   const tail = Math.max(0, f - 0.5);
   const squash = crouch * 0.3 + (land > 0 ? 0.28 * Math.exp(-land * 14) * Math.cos(land * 26) : 0);
-  const trail: Pt[] = Array.from({ length: 16 }, (_, i) => { const q = mix(tail, f * 0.97, i / 15); const p = pos(q); return [p[0], p[1] - 66]; });
+  const trail: Pt[] = Array.from({ length: 16 }, (_, i) => { const q = mix(tail, f * 0.97, i / 15); const p = pos(q); return [p[0], p[1] - 55]; });
   return (
     <Scene a={55.05} b={57.3}>
       {f > 0.05 && land < 0.2 ? <Ink k="lt" pts={trail} smooth w={5} o={0.65 * (1 - u(land, 0, 0.2))} /> : null}
       <g transform={`translate(${x} ${y}) scale(${(1 + squash * 0.5) * out(u(t, 55.05, 55.2))} ${(1 - squash) * out(u(t, 55.05, 55.2))}) translate(${-x} ${-y})`}>
-        <Man x={x} y={y} h={148} w={8} arms={f > 0 ? (land > 0 ? 146 + 9 * Math.sin(t * 28) : 128) : 24} legs={f > 0 && f < 1 ? 46 : 14} swing={f > 0 ? 0 : 34 * Math.sin(run * 20) * (1 - u(t, 55.86, 55.95))} lean={f > 0 ? 0 : 9} turn={f > 0 && f < 1 ? 360 * io(f) : 0} />
+        <Man x={x} y={y} h={124} w={7.5} arms={f > 0 ? (land > 0 ? 146 + 9 * Math.sin(t * 28) : 128) : 24} legs={f > 0 && f < 1 ? 46 : 14} swing={f > 0 ? 0 : 34 * Math.sin(run * 20) * (1 - u(t, 55.86, 55.95))} lean={f > 0 ? 0 : 9} turn={f > 0 && f < 1 ? 360 * io(f) : 0} />
       </g>
     </Scene>
   );
@@ -509,7 +509,7 @@ const Me = ({ dir, behind }: { dir: string; behind: [number, number][] }) => {
 };
 
 /** v5: мемы в основе (3,62-6,63; 16,95-19,77; 31,1-34), плюшевый заголовок на первой фразе, рисунки 50%. */
-const BEHIND_MEMES: [number, number][] = [[0, 61], ...BEHIND.filter(([a]) => a !== 508)];
+const BEHIND_MEMES: [number, number][] = [[0, 61], ...BEHIND.filter(([a]) => a !== 508), [1678, 1708]];
 
 export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7, ig = false }: { ig?: boolean; dir: string; person?: boolean; memes?: boolean; ink?: number }) => (
   <AbsoluteFill>
@@ -519,20 +519,21 @@ export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7, ig = f
       <div style={ig ? IG_FRAME : undefined}>
       {memes ? (
         <>
-          <PlushTitle dir={`${dir}/abc/t2`} sizes={[[189, 244], [192, 244], [204, 244], [178, 244], [192, 244], [194, 244]]} size={172} cx={540} cy={356} k={0.36} from={0} to={2.02} early={0.25} />
-          <PlushTitle dir={`${dir}/abc/t1`} sizes={[[192, 244], [189, 244], [204, 244], [193, 244], [174, 244], [206, 244], [189, 244], [229, 244], [176, 244]]} size={172} cx={540} cy={272} k={0.36} from={0} to={2.02} early={0.35} step={0.04} />
+          <PlushTitle dir={`${dir}/abc/t2`} sizes={[[189, 244], [192, 244], [204, 244], [178, 244], [192, 244], [194, 244]]} size={172} cx={540} cy={366} k={0.36} from={0} to={2.02} early={0.25} />
+          <PlushTitle dir={`${dir}/abc/t1`} sizes={[[192, 244], [189, 244], [204, 244], [193, 244], [174, 244], [206, 244], [189, 244], [229, 244], [176, 244]]} size={172} cx={540} cy={284} k={0.36} from={0} to={2.02} early={0.35} step={0.04} />
         </>
       ) : null}
-      <div style={ig ? IG_FRAME : undefined}>
       <Page ink={ink}>
         <Earth />
         {memes ? null : <Drops />}
         <Snow />
         <Jar />
         <Heart />
+        <Leap />
       </Page>
       </div>
       {person ? <Me dir={`${dir}/me`} behind={memes ? BEHIND_MEMES : BEHIND} /> : null}
+      <div style={ig ? IG_FRAME : undefined}>
       <Page ink={ink}>
         {memes ? null : <Portals />}
         {memes ? null : <Feed />}
@@ -544,7 +545,6 @@ export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7, ig = f
         <Magnet />
         <Door />
         <Lock />
-        <Leap />
       </Page>
       </div>
     </Clock>
