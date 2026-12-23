@@ -355,11 +355,12 @@ const Letters = ({ dir }: { dir: string }) => (
 );
 
 /** memes - вариант v3: мемы в основе (12,1-14,9; 20,9-23,87; 32,88-35,3), сценки между ними. */
-export const ZerkaloReel = ({ dir, person = true, memes = false, letters = false, ink }: { dir: string; person?: boolean; memes?: boolean; letters?: boolean; ink?: number }) => (
+export const ZerkaloReel = ({ dir, person = true, memes = false, letters = false, ink, ig = false }: { ig?: boolean; dir: string; person?: boolean; memes?: boolean; letters?: boolean; ink?: number }) => (
   <SceneReel
     dir={dir}
     person={person}
     ink={ink}
+    ig={ig}
     behind={letters ? [[0, 102], ...BEHIND_MEMES] : memes ? BEHIND_MEMES : BEHIND}
     title={letters ? <Letters dir={dir} /> : null}
     back={

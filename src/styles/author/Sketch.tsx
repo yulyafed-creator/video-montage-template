@@ -60,6 +60,9 @@ export const Scene = ({ a, b, children, fade = 0.15 }: { a: number; b: number; c
 /** Непрозрачность рисунков: 50% (автор 23.12.2026: сначала 70%, потом «ещё меньше»). */
 export const INK_OPACITY = 0.5;
 
+/** Запас на приближение Инстаграма: рисунки и буквы уменьшаются вместе со съёмкой (scripts/ig-frame.sh). */
+export const IG_FRAME = { position: "absolute", inset: 0, transformOrigin: "0 0", transform: `translate(${540 - 540 * (978 / 1080)}px, ${219 - 156 * (978 / 1080)}px) scale(${978 / 1080})` } as const;
+
 export const Page = ({ children, ink = INK_OPACITY }: { children: ReactNode; ink?: number }) => (
   <svg width={1080} height={1920} viewBox="0 0 1080 1920" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", inset: 0, opacity: ink, filter: "drop-shadow(0 2px 7px rgba(0,0,0,.6))" }}>
     {children}

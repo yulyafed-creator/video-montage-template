@@ -1,6 +1,6 @@
 import { AbsoluteFill, Html5Audio, Img, OffthreadVideo, random, staticFile, useCurrentFrame } from "remotion";
 import { PlushTitle } from "./PlushTitle";
-import { Clock, Draw, Ink, io, Man, mix, out, oval, Page, ring, Scene, u, useT, type Pt } from "./Sketch";
+import { IG_FRAME, Clock, Draw, Ink, io, Man, mix, out, oval, Page, ring, Scene, u, useT, type Pt } from "./Sketch";
 
 // «Квантовые скачки» v4 (23.12.2026): одна фраза - одна сценка, предмет что-то делает.
 // Время - секунды готового ролика, взято по словам. Все рисунки в x 75-1005, ниже y 240.
@@ -511,17 +511,19 @@ const Me = ({ dir, behind }: { dir: string; behind: [number, number][] }) => {
 /** v5: мемы в основе (3,62-6,63; 16,95-19,77; 31,1-34), плюшевый заголовок на первой фразе, рисунки 50%. */
 const BEHIND_MEMES: [number, number][] = [[0, 61], ...BEHIND.filter(([a]) => a !== 508)];
 
-export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7 }: { dir: string; person?: boolean; memes?: boolean; ink?: number }) => (
+export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7, ig = false }: { ig?: boolean; dir: string; person?: boolean; memes?: boolean; ink?: number }) => (
   <AbsoluteFill>
     <OffthreadVideo src={staticFile(`${dir}/base.mp4`)} muted />
     <Html5Audio src={staticFile(`${dir}/base.mp4`)} />
     <Clock>
+      <div style={ig ? IG_FRAME : undefined}>
       {memes ? (
         <>
           <PlushTitle dir={`${dir}/abc/t2`} sizes={[[189, 244], [192, 244], [204, 244], [178, 244], [192, 244], [194, 244]]} size={172} cx={540} cy={356} k={0.36} from={0} to={2.02} early={0.25} />
           <PlushTitle dir={`${dir}/abc/t1`} sizes={[[192, 244], [189, 244], [204, 244], [193, 244], [174, 244], [206, 244], [189, 244], [229, 244], [176, 244]]} size={172} cx={540} cy={272} k={0.36} from={0} to={2.02} early={0.35} step={0.04} />
         </>
       ) : null}
+      <div style={ig ? IG_FRAME : undefined}>
       <Page ink={ink}>
         <Earth />
         {memes ? null : <Drops />}
@@ -529,6 +531,7 @@ export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7 }: { di
         <Jar />
         <Heart />
       </Page>
+      </div>
       {person ? <Me dir={`${dir}/me`} behind={memes ? BEHIND_MEMES : BEHIND} /> : null}
       <Page ink={ink}>
         {memes ? null : <Portals />}
@@ -543,6 +546,7 @@ export const KvantReel = ({ dir, person = true, memes = false, ink = 0.7 }: { di
         <Lock />
         <Leap />
       </Page>
+      </div>
     </Clock>
   </AbsoluteFill>
 );
