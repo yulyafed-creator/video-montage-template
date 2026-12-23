@@ -13,3 +13,12 @@
     bash scripts/render-reel.sh Zerkalo out/zerkalo-v1.mp4
 
 Композиция Zerkalo - `src/styles/author/DoodleReel.tsx` с `plan.json`, зарегистрирована в `src/local/Local.tsx`.
+
+v2 (23.12.2026), по образцу «Квантовых скачков» v4: 11 сценок в `src/styles/author/ZerkaloReel.tsx` - ромашка теряет лепестки, квадрат не лезет в круглое отверстие, весы перекашивает и выравнивает, алмаз из булыжника, корона за головой, зеркало возвращает сердце и молнию, человечек пинает Землю, луч проектора из-за головы, стопка монет, мозг со штангой, ромашка расцветает. Яркость чуть мягче, чем у образца.
+
+    bash reels/zerkalo/prepare-v2.sh
+    bash reels/zerkalo/build-v2.sh
+    BITRATE=14M bash scripts/render-reel.sh <композиция> out/zerkalo-base2.mp4
+    # base.mp4 и edit-map.json - в public/projects/Zerkalo2; вырезка: 382-483 (--cuts 447,469), 731-836 (--cuts 761,814)
+    BITRATE=9M bash scripts/render-reel.sh Zerkalo2 out/zerkalo-v2.mp4 2
+    # звук взять из out/zerkalo-base2.mp4 (-c copy): второй проход сдвигает его на 0,04 с
