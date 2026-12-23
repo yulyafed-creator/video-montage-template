@@ -347,11 +347,10 @@ const BEHIND: [number, number][] = [[382, 484], [731, 837]];
 /** v3 с мемами: корона позже, проекция на том же месте. */
 const BEHIND_MEMES: [number, number][] = [[447, 515], [731, 837]];
 
-/** v4: плавающие плюшевые слова за головой - вопрос в начале и ответ на «сами себя не полюбите». */
+/** v4: плавающее плюшевое слово за головой - вопрос в начале (слово «СЕБЯ» автор убрала). */
 const Letters = ({ dir }: { dir: string }) => (
   <>
-    <PlushTitle dir={`${dir}/abc/title`} sizes={[[175, 244], [160, 244], [172, 244], [226, 244], [171, 244], [163, 244], [159, 244], [147, 244]]} size={172} cx={540} cy={345} k={0.88} from={0} to={3.36} gapAfter={[1]} early={0.3} />
-    <PlushTitle dir={`${dir}/abc/self`} sizes={[[267, 319], [247, 319], [266, 319], [251, 319]]} size={225} cx={560} cy={352} k={0.93} from={10.1} to={11.95} step={0.08} />
+    <PlushTitle dir={`${dir}/abc/title`} sizes={[[175, 244], [160, 244], [172, 244], [226, 244], [171, 244], [163, 244], [159, 244], [147, 244]]} size={172} cx={540} cy={338} k={0.64} from={0} to={3.36} gapAfter={[1]} early={0.3} />
   </>
 );
 
@@ -361,7 +360,7 @@ export const ZerkaloReel = ({ dir, person = true, memes = false, letters = false
     dir={dir}
     person={person}
     ink={ink}
-    behind={letters ? [[0, 102], [302, 360], ...BEHIND_MEMES] : memes ? BEHIND_MEMES : BEHIND}
+    behind={letters ? [[0, 102], ...BEHIND_MEMES] : memes ? BEHIND_MEMES : BEHIND}
     title={letters ? <Letters dir={dir} /> : null}
     back={
       <>
@@ -374,7 +373,7 @@ export const ZerkaloReel = ({ dir, person = true, memes = false, letters = false
         {letters ? null : <Daisy />}
         <Peg />
         <Scales />
-        <Gem b={letters ? 10.14 : undefined} />
+        <Gem />
         <Mirror />
         {memes ? null : <Kick />}
         <Coins b={memes ? 31.2 : undefined} />

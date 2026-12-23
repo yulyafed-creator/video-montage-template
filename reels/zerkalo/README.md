@@ -31,3 +31,5 @@ v4 (23.12.2026): по двум референсам автора. Плавающ
     .venv/bin/python scripts/plush-letters.py "СЕБЯ" public/projects/Zerkalo4/abc/self --color DCC3A1 --size 225 --narrow 0.78
     bash reels/zerkalo/build-v4.sh   # основа; вырезка: 0-101 (41,65), 302-359 (342), 447-514 (469,486), 731-836 (761,814)
     # Zerkalo4 (props memes, letters) -> звук основы (-c copy) -> scripts/sfx-mix.py
+
+v5 (23.12.2026): буквы мельче (`k` 0.64), слово «СЕБЯ» убрано, буквы только в начале. Код тот же (Zerkalo4), вырезка 302-359 больше не нужна.
