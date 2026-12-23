@@ -134,17 +134,15 @@ const Gem = () => {
 };
 
 /** «Классная, прекрасная, достойная, красивая, умная»: корона падает за голову, на каждом слове загорается зубец. */
-const Crown = () => {
+const Crown = ({ a: start = 12.75, land = 13.12, b: end = 16.12, words = [13.12, 13.66, 14.17, 14.8, 15.53] }: { a?: number; land?: number; b?: number; words?: number[] }) => {
   const t = useT();
-  const land = 13.12;
-  const f = u(t, 12.75, land);
-  const words = [13.12, 13.66, 14.17, 14.8, 15.53];
+  const f = u(t, start, land);
   const y = mix(-260, 0, f * f) - Math.abs(ring(t - land, 26, 13, 6));
   const cx = 590;
   const tips: Pt[] = [[-232, 330], [-120, 292], [0, 268], [120, 292], [232, 330]];
   const zig: Pt[] = [[-176, 700], [-232, 330], [-168, 420], [-120, 292], [-62, 402], [0, 268], [62, 402], [120, 292], [168, 420], [232, 330], [176, 700]];
   return (
-    <Scene a={12.75} b={16.12}>
+    <Scene a={start} b={end}>
       <g transform={`translate(${cx} ${y}) rotate(${ring(t - land, 5, 13, 5)} 0 560)`}>
         <Ink k="cr" pts={zig} w={9} />
         {tips.map(([x, ty], i) => {
@@ -270,13 +268,13 @@ const Projection = () => {
 };
 
 /** «Зарабатывали кучу денег»: монеты сыплются в шаткую стопку. */
-const Coins = () => {
+const Coins = ({ b: end = 31.95 }: { b?: number }) => {
   const t = useT();
   const n = 9;
   const [cx, base] = [908, 580];
   const sway = (i: number) => 0.9 * i * Math.sin(t * 9) * u(t, 30.6, 31) + ((i * 37) % 11) - 5;
   return (
-    <Scene a={29.95} b={31.95}>
+    <Scene a={29.95} b={end}>
       {Array.from({ length: n }, (_, i) => {
         const land = 30.18 + 0.95 * (i / n) ** 0.85;
         const f = u(t, land - 0.2, land);
@@ -295,8 +293,8 @@ const Coins = () => {
 };
 
 /** «Заниматься своими нейронами, своей головой»: мозг качает штангу. */
-const Gym = () => {
-  const t = useT();
+const Gym = ({ a: start = 32.15, b: end = 35.3, rate = 1 }: { a?: number; b?: number; rate?: number }) => {
+  const t = 32.15 + (useT() - start) * rate;
   const reps = [33.0, 33.75, 34.45, 34.95];
   const lift = reps.reduce((s, h) => Math.max(s, io(Math.max(0, 1 - Math.abs(t - h) / 0.27))), 0);
   const strain = lift > 0.6 ? 2.2 * Math.sin(t * 70) : 0;
@@ -306,7 +304,7 @@ const Gym = () => {
   const bar = mix(cy - 112, cy - 200, lift);
   const eye = (x: number) => [[x - 9, cy - 8], [x, cy - 8 - (lift > 0.5 ? 0 : 6)], [x + 9, cy - 8]] as Pt[];
   return (
-    <Scene a={32.15} b={35.3}>
+    <Scene a={start} b={end}>
       <g transform={`translate(${strain} 0)`}>
         <Draw k="gb" p={u(t, 32.17, 32.6)} w={8} list={brain} />
         <Ink k="ey1" pts={eye(cx - 34)} smooth w={6.5} p={u(t, 32.55, 32.65)} />
@@ -345,15 +343,19 @@ const Bloom = () => {
 
 /** Кадры, где нужна вырезка ведущей (cut-person.py). */
 const BEHIND: [number, number][] = [[382, 484], [731, 837]];
+/** v3 с мемами: корона позже, проекция на том же месте. */
+const BEHIND_MEMES: [number, number][] = [[447, 515], [731, 837]];
 
-export const ZerkaloReel = ({ dir, person = true }: { dir: string; person?: boolean }) => (
+/** memes - вариант v3: мемы в основе (12,1-14,9; 20,9-23,87; 32,88-35,3), сценки между ними. */
+export const ZerkaloReel = ({ dir, person = true, memes = false, ink }: { dir: string; person?: boolean; memes?: boolean; ink?: number }) => (
   <SceneReel
     dir={dir}
     person={person}
-    behind={BEHIND}
+    ink={ink}
+    behind={memes ? BEHIND_MEMES : BEHIND}
     back={
       <>
-        <Crown />
+        {memes ? <Crown a={14.93} land={15.18} b={17.15} words={[15.18, 15.3, 15.42, 15.54, 15.66]} /> : <Crown />}
         <Projection />
       </>
     }
@@ -364,9 +366,9 @@ export const ZerkaloReel = ({ dir, person = true }: { dir: string; person?: bool
         <Scales />
         <Gem />
         <Mirror />
-        <Kick />
-        <Coins />
-        <Gym />
+        {memes ? null : <Kick />}
+        <Coins b={memes ? 31.2 : undefined} />
+        {memes ? <Gym a={31.22} b={32.88} rate={1.75} /> : <Gym />}
         <Bloom />
       </>
     }

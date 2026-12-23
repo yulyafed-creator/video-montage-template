@@ -57,11 +57,11 @@ export const Scene = ({ a, b, children, fade = 0.15 }: { a: number; b: number; c
   return <g opacity={interpolate(t, [b - fade, b], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>{children}</g>;
 };
 
-/** Непрозрачность рисунков: 70%, не ярко-белые (автор 23.12.2026). */
-export const INK_OPACITY = 0.7;
+/** Непрозрачность рисунков: 50% (автор 23.12.2026: сначала 70%, потом «ещё меньше»). */
+export const INK_OPACITY = 0.5;
 
-export const Page = ({ children }: { children: ReactNode }) => (
-  <svg width={1080} height={1920} viewBox="0 0 1080 1920" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", inset: 0, opacity: INK_OPACITY, filter: "drop-shadow(0 2px 7px rgba(0,0,0,.6))" }}>
+export const Page = ({ children, ink = INK_OPACITY }: { children: ReactNode; ink?: number }) => (
+  <svg width={1080} height={1920} viewBox="0 0 1080 1920" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", inset: 0, opacity: ink, filter: "drop-shadow(0 2px 7px rgba(0,0,0,.6))" }}>
     {children}
   </svg>
 );

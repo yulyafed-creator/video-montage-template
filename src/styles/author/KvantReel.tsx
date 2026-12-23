@@ -512,7 +512,7 @@ export const KvantReel = ({ dir, person = true }: { dir: string; person?: boolea
     <OffthreadVideo src={staticFile(`${dir}/base.mp4`)} muted />
     <Html5Audio src={staticFile(`${dir}/base.mp4`)} />
     <Clock>
-      <Page>
+      <Page ink={0.7}>
         <Earth />
         <Drops />
         <Snow />
@@ -520,7 +520,7 @@ export const KvantReel = ({ dir, person = true }: { dir: string; person?: boolea
         <Heart />
       </Page>
       {person ? <Me dir={`${dir}/me`} /> : null}
-      <Page>
+      <Page ink={0.7}>
         <Portals />
         <Feed />
         <Battery />
