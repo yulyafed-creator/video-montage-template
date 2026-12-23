@@ -11,7 +11,8 @@ T=$(mktemp -d "$PWD/out/.render-XXXX"); trap 'rm -rf "$T"' EXIT
 PY=.venv/bin/python
 TOTAL=$($PY -c "import json,sys;e=json.load(open(f'public/projects/$ID/edit-map.json'))['kept'][-1];print(e['timelineFrame']+e['frames'])")
 $R bundle src/index.ts --out-dir "$T/site" > "$T/bundle.log" 2>&1
-COMMON="--concurrency=1 --timeout=120000 --browser-executable=$BROWSER"
+# Кэш видео ограничен: по умолчанию каждый процесс берёт половину памяти, и три вместе падают.
+COMMON="--concurrency=1 --offthreadvideo-cache-size-in-bytes=900000000 --timeout=120000 --browser-executable=$BROWSER"
 VIDEO="--codec=h264 --video-bitrate=${BITRATE:-5M}"
 pids=()
 for ((i = 0; i < PARTS; i++)); do

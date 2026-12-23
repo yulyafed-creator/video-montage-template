@@ -23,3 +23,5 @@ v4 (23.12.2026), второй бриф автора: v2 и v3 хуже перв�
     # base.mp4 и edit-map.json - в public/projects/Kvant4, вырезка кадров BEHIND - scripts/cut-person.py в me/
     # Kvant4 (KvantReel, props dir и person) регистрируется в src/local/Local.tsx
     BITRATE=9M bash scripts/render-reel.sh Kvant4 out/kvantovye-v4.mp4
+    # второй проход сдвигает звук на 0,04 с - вернуть дорожку первой сборки:
+    ffmpeg -i out/kvantovye-v4.mp4 -i out/kvantovye-v1.mp4 -map 0:v -map 1:a -c copy -movflags +faststart out/готово.mp4
