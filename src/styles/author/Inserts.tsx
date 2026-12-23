@@ -373,3 +373,6 @@ export const NumberMark = ({ n, top = 1190 }: { n: number; top?: number }) => {
     </div>
   );
 };
+
+/** Рисунки от руки: набор и формат - в Doodles.tsx. */
+export { Doodles } from "./Doodles";
