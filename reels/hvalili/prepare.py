@@ -30,9 +30,14 @@ json.dump([dict(start=sec(f), end=sec(end(f, k)), file="../../" + p, name=n, cut
 Z = [("за что", 1), ("не дитё", 1.08), ("Говорите", 1), ("Причём", 1.12), ("Попробуйте на", 1), ("И ничего", 1.08), ("Второе", 1), ("Скорее всего, вы устаёте даже", 1.08), ("Попробуйте дать", 1), ("которым", 1.13), ("Третье", 1),
      ("не спрашивает", 1.06), ("устала", 1.12), ("Никому", 1.04), ("А вот", 1), ("Потому", 1.1), ("Ну, хоть", 1.15), ("Так вот", 1), ("даже когда", 1.1), ("вы всё равно", 1.04), ("Напишите", 1)]
 json.dump([[sec(at(t)), z, 0] for t, z in Z], open(D / "camera.json", "w"))
-# заголовок (просьба автора 24.12): «хвалили за то, от чего ты устаёшь», три строки, всю первую фразу
-hook = at("И первое"); T = [("l1", 322, .5, []), ("l2", 416, .39, [1, 3, 5]), ("l3", 507, .43, [1])]
-json.dump(dict(behind=[[0, hook]], titles=[dict(sub=n, sizes=json.load(open(f"public/projects/Hvalili/abc/{n}/sizes.json")), size=172, cx=540, cy=y, k=k, gapAfter=g, step=.03, early=.55, **{"from": 0, "to": sec(hook)}) for n, y, k, g in T]), open(D / "letters.json", "w"))
+# заголовок выбран автором 24.12: «хорошая девочка устала»; дальше цифра и название типажа, когда он назван
+hook = at("И первое"); sz = lambda n: json.load(open(f"public/projects/Hvalili/abc/{n}/sizes.json")); wide = lambda z: sum(w - 69 for w, _ in z) + 15 * (len(z) - 1)
+def title(n, x, y, k, f, e): return dict(sub=n, sizes=sz(n), size=172, cx=round(x), cy=y, k=round(k, 3), step=.03, early=.55 if not f else .1, **{"from": sec(f), "to": sec(e)})
+T = [title(n, 540, y, .43, 0, hook) for n, y in (("l1", 308), ("l2", 405), ("l3", 502))]
+for i, t in enumerate(("И первое", "Второе", "Третье", "А вот"), 1):   # цифра крупно слева, название справа
+    f = at(t); d = wide(sz(f"n{i}")) * .95; w = wide(sz(f"t{i}")); k = min(.47, (880 - d - 38) / w); x0 = 540 - (d + 38 + w * k) / 2
+    T += [title(f"n{i}", x0 + d / 2, 402, .95, f, f + 105), title(f"t{i}", x0 + d + 38 + w * k / 2, 408, k, f, f + 105)]
+json.dump(dict(behind=[[0, hook]], titles=T), open(D / "letters.json", "w"))
 S_ = [(0, "riser", .9)] + [(f, "pop", .8) for f, *_ in M] + [(at(t), "whoosh", .45) for t in ("И первое", "Второе", "Третье", "А вот")] + [(at("Причём"), "thud", .6), (at("Ну, хоть"), "thud", .5), (at("Так вот"), "chime", .45)]
 json.dump([dict(t=sec(f), kind=k, gain=g) for f, k, g in sorted(S_)], open(D / "sfx.json", "w"))
 print("мемы", open(D / "memes.json").read())

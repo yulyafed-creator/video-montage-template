@@ -23,7 +23,8 @@ def mask(ch, size, narrow):
     pen = DecomposingRecordingPen(gs); gs[name].draw(pen)
     k = size * SS / f["OS/2"].sCapHeight; pad = int(size * SS * 0.2)
     polys, cur = [], []
-    q = lambda p: (p[0] * k * narrow + pad, size * SS - p[1] * k + pad)
+    top = int(size * SS * 0.42)   # запас сверху и снизу: точки Ё, хвосты Д и Ц
+    q = lambda p: (p[0] * k * narrow + pad, size * SS - p[1] * k + top)
     for op, a in pen.value:
         if op == "moveTo": cur = [q(a[0])]
         elif op == "lineTo": cur.append(q(a[0]))
@@ -37,7 +38,7 @@ def mask(ch, size, narrow):
             p0, (c1, c2, e) = cur[-1], [q(p) for p in a]
             cur += [tuple((1 - t) ** 3 * p0[i] + 3 * t * (1 - t) ** 2 * c1[i] + 3 * t * t * (1 - t) * c2[i] + t ** 3 * e[i] for i in (0, 1)) for t in np.linspace(0.08, 1, 12)]
         elif op in ("closePath", "endPath"): polys.append(np.array(cur))
-    w = int(max(p[:, 0].max() for p in polys) + pad); h = int(size * SS * 1.42)
+    w = int(max(p[:, 0].max() for p in polys) + pad); h = int(size * SS * 1.84)
     m = np.zeros((h, w), np.uint8)
     cv2.fillPoly(m, [np.round(p).astype(np.int32) for p in polys], 255)
     g = size * SS
@@ -93,7 +94,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("text"); ap.add_argument("out", type=Path)
     ap.add_argument("--color", default="D98C9A"); ap.add_argument("--size", type=int, default=260)
     ap.add_argument("--narrow", type=float, default=1.0, help="сжатие по ширине до надувания, чтобы слово поместилось")
-    a = ap.parse_args(); a.text = a.text.replace(" ", "").replace("Ё", "Е"); a.out.mkdir(parents=True, exist_ok=True)  # пробелы задаёт gapAfter, точки над Ё не помещаются
+    a = ap.parse_args(); a.text = a.text.replace(" ", ""); a.out.mkdir(parents=True, exist_ok=True)  # пробелы задаёт gapAfter
     with ProcessPoolExecutor(3) as ex:
         s = list(ex.map(letter, [(i, c, a.out, a.color, a.size, a.narrow) for i, c in enumerate(a.text)]))
     (a.out / "sizes.json").write_text(json.dumps(s)); print(len(s), "букв", s[:3])
