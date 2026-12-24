@@ -6,11 +6,11 @@ import { SceneReel } from "./SceneReel";
 // заголовок за головой в начале. Рисованных картинок нет. План букв - reels/<ролик>/letters.json.
 type Title = Omit<ComponentProps<typeof PlushTitle>, "dir"> & { sub: string };
 
-export const LettersReel = ({ dir, person = true, titles, behind }: { dir: string; person?: boolean; titles: Title[]; behind: number[][] }) => (
+export const LettersReel = ({ dir, person = true, titles, behind, ig = true }: { ig?: boolean; dir: string; person?: boolean; titles: Title[]; behind: number[][] }) => (
   <SceneReel
     dir={dir}
     person={person}
-    ig
+    ig={ig}
     behind={behind as [number, number][]}
     title={titles.map(({ sub, ...title }) => (
       <PlushTitle key={sub} dir={`${dir}/abc/${sub}`} {...title} />

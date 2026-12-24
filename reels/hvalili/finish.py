@@ -3,7 +3,7 @@
 import json, shutil, subprocess, sys
 from pathlib import Path
 base, out, W = sys.argv[1], sys.argv[2], Path(sys.argv[3]).resolve(); W.mkdir(parents=True, exist_ok=True)
-N = 2242; L = json.load(open("reels/hvalili/letters.json"))["titles"]
+L = json.load(open("reels/hvalili/letters.json"))["titles"]
 R = []
 for a, b in sorted({(round(t["from"] * 30), round(t["to"] * 30)) for t in L}):
     if R and a <= R[-1][1]: R[-1][1] = max(b, R[-1][1])
