@@ -3,6 +3,10 @@ import {cancelRender, continueRender, delayRender, staticFile} from 'remotion';
 if (typeof document !== 'undefined') {
  const handle=delayRender('Loading project Inter fonts');
  Promise.all([
+  new FontFace('Great Vibes',`url(${staticFile('fonts/great-vibes-cyrillic-400-normal.woff2')})`,{weight:'400',unicodeRange:'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'}),
+  new FontFace('Great Vibes',`url(${staticFile('fonts/great-vibes-latin-400-normal.woff2')})`,{weight:'400',unicodeRange:'U+0000-00FF,U+2000-206F'}),
+  new FontFace('Cormorant',`url(${staticFile('fonts/cormorant-cyrillic-500-normal.woff2')})`,{weight:'500',unicodeRange:'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'}),
+  new FontFace('Cormorant',`url(${staticFile('fonts/cormorant-latin-500-normal.woff2')})`,{weight:'500',unicodeRange:'U+0000-00FF,U+2000-206F'}),
   new FontFace('Inter',`url(${staticFile('fonts/Inter-Regular.ttf')})`,{weight:'400'}),
   new FontFace('Inter',`url(${staticFile('fonts/Inter-SemiBold.ttf')})`,{weight:'600'}),
   // Жирный 700 — субтитры и хук в стиле автора (@fontsource/inter 5.1.0, SIL OFL, public/fonts/Inter-OFL.txt).

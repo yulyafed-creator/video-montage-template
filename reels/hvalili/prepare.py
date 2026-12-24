@@ -1,7 +1,7 @@
 """«Хорошая девочка устала»: 18 кусков IMG_3931-3948 -> одна дорожка incoming/src/hvalili-cut.mp4 + планы.
 Кадр не сдвигается и не зеркалится (запрет автора): только подрезка 8% от верха, чтобы внизу не было брюк.
 Скорость V: кадр между двумя исходными строится сдвигом по движению, без смешивания - рывков нет."""
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import cv2, numpy as np
@@ -33,16 +33,11 @@ json.dump([dict(start=sec(f), end=sec(end(f, k)), file="../../" + p, name=n, cut
 Z = [("за что", 1), ("не дитё", 1.08), ("Говорите", 1), ("Причём", 1.12), ("Попробуйте на", 1), ("И ничего", 1.08), ("Второе", 1), ("Скорее всего, вы устаёте даже", 1.08), ("Попробуйте дать", 1), ("которым", 1.13), ("Третье", 1),
      ("не спрашивает", 1.06), ("устала", 1.12), ("Никому", 1.04), ("А вот", 1), ("Потому", 1.1), ("Ну, хоть", 1.15), ("Так вот", 1), ("даже когда", 1.1), ("вы всё равно", 1.04), ("Напишите", 1)]
 json.dump([[sec(at(t)), z, 0] for t, z in Z], open(D / "camera.json", "w"))
-# заголовок выбран автором 24.12: «хорошая девочка устала»; дальше цифра и название типажа, когда он назван
-hook = at("И первое"); sz = lambda n: json.load(open(f"public/projects/Hvalili/abc/{n}/sizes.json")); wide = lambda z: sum(w - 69 for w, _ in z) + 15 * (len(z) - 1)
-def title(n, x, y, k, f, e): return dict(sub=n, sizes=sz(n), size=172, cx=round(x), cy=y, k=round(k, 3), step=.03, early=.55 if not f else .1, **{"from": sec(f), "to": sec(e)})
-fit = lambda n, k, w=840: min(k, w / wide(sz(n)))
-# кадр не сдвинут, поэтому буквы мельче; «устала» низом заходит за голову. y 290 - граница шапки Инстаграма
-T = [dict(title("l1", 540, 334, fit("l1", .36, 790), 0, hook), gapAfter=[6]), title("l3", 540, 426, .5, 0, hook)]
-for i, t in enumerate(("И первое", "Второе", "Третье", "А вот"), 1):   # цифра крупно слева, название справа
-    f = at(t); e = min([f + 105] + [m[0] for m in M if m[0] > f]); d = wide(sz(f"n{i}")) * .78; k = fit(f"t{i}", .4, 830 - d - 34); w = wide(sz(f"t{i}")) * k; x0 = 540 - (d + 34 + w) / 2
-    T += [title(f"n{i}", x0 + d / 2, 376, .78, f, e), title(f"t{i}", x0 + d + 34 + w / 2, 342, k, f, e)]
-json.dump(dict(ig=False, behind=[[0, hook]], titles=T), open(D / "letters.json", "w"))
+# заголовок и типажи: каллиграфия + антиква (ScriptTitle.tsx, выбор автора 24.12), буквы над лицом
+hook = at("И первое"); T = []
+for i, (t, name, size) in enumerate((("И первое", "Удобная", 152), ("Второе", "Отличница", 154), ("Третье", "Самостоятельная", 122), ("А вот", "Незаметная", 142)), 1):
+    f = at(t); T.append({"n": i, "text": name, "size": size, "from": f, "to": min([f + 105] + [m[0] for m in M if m[0] > f])})
+json.dump(dict(hook=dict(caps="ХОРОШАЯ ДЕВОЧКА", script="Устала", to=hook), labels=T), open(D / "titles.json", "w"), ensure_ascii=False)
 S_ = [(0, "riser", .9)] + [(f, "pop", .8) for f, *_ in M] + [(at(t), "whoosh", .45) for t in ("И первое", "Второе", "Третье", "А вот")] + [(at("Причём"), "thud", .6), (at("Ну, хоть"), "thud", .5), (at("Так вот"), "chime", .45)]
 json.dump([dict(t=sec(f), kind=k, gain=g) for f, k, g in sorted(S_)], open(D / "sfx.json", "w"))
 print("мемы", open(D / "memes.json").read())
@@ -52,6 +47,7 @@ if "--words" in sys.argv: sys.exit()
 
 
 def seg(i):
+    if os.environ.get("ONLY") and str(i) not in os.environ["ONLY"].split(","): return f"/tmp/hvseg/{i:02d}.mp4"
     cv2.setNumThreads(1); n, a, _, _ = SEG[i]; W, H = 1080, 1920; f0 = int(a * 30); need = int(fr[i] * V + a * 30 - f0) + 3
     raw = subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-i", S / f"IMG_{n}.mov", "-an", "-vf", f"fps=30,trim=start_frame={f0}:end_frame={f0 + need}", "-fps_mode", "passthrough", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
     F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3); out = f"/tmp/hvseg/{i:02d}.mp4"
@@ -72,6 +68,6 @@ def seg(i):
 
 if __name__ == "__main__":
     Path("/tmp/hvseg").mkdir(exist_ok=True)
-    with ProcessPoolExecutor(4) as ex: files = list(ex.map(seg, range(len(SEG))))
+    with ProcessPoolExecutor(4) as ex: files = list(ex.map(seg, range(len(SEG))))   # ONLY=0,1 - пересчитать только эти куски
     Path("/tmp/hvseg/l.txt").write_text("".join(f"file '{f}'\n" for f in files))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "/tmp/hvseg/l.txt", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "/tmp/hv.f32", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "incoming/src/hvalili-cut.mp4"], check=True)
