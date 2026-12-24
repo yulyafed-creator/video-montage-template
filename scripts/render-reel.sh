@@ -10,7 +10,11 @@ R="node node_modules/@remotion/cli/remotion-cli.js"
 T=$(mktemp -d "$PWD/out/.render-XXXX"); trap 'rm -rf "$T"' EXIT
 PY=.venv/bin/python
 TOTAL=$($PY -c "import json,sys;e=json.load(open(f'public/projects/$ID/edit-map.json'))['kept'][-1];print(e['timelineFrame']+e['frames'])")
-$R bundle src/index.ts --out-dir "$T/site" > "$T/bundle.log" 2>&1
+# В сборку идут только общие файлы и материалы этого ролика: вся public/projects - гигабайты копирования.
+mkdir -p "$T/pub/projects"
+for f in public/*; do [ "$f" = public/projects ] || cp -al "$f" "$T/pub/"; done
+cp -al "public/projects/$ID" "$T/pub/projects/"
+$R bundle src/index.ts --public-dir "$T/pub" --out-dir "$T/site" > "$T/bundle.log" 2>&1
 # Кэш видео ограничен: по умолчанию каждый процесс берёт половину памяти, и три вместе падают.
 COMMON="--concurrency=1 --offthreadvideo-cache-size-in-bytes=900000000 --timeout=120000 --browser-executable=$BROWSER"
 VIDEO="--codec=h264 --video-bitrate=${BITRATE:-5M}"
