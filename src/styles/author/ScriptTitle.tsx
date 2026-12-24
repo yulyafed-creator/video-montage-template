@@ -54,9 +54,9 @@ const HookTitle = ({ caps: top, script: word, to }: Hook) => {
     <div style={{ opacity: out }}>
       <div
         style={{
-          ...row(322),
+          ...row(326),
           ...caps,
-          fontSize: 85,
+          fontSize: 74,
           translate: "0 -50%",
           letterSpacing: `${0.02 + 0.012 * (1 - settle)}em`,
         }}
@@ -65,9 +65,9 @@ const HookTitle = ({ caps: top, script: word, to }: Hook) => {
       </div>
       <div
         style={{
-          ...row(472),
+          ...row(454),
           ...script,
-          fontSize: 184,
+          fontSize: 158,
           translate: "0 -50%",
           scale: String(1.035 - 0.035 * settle),
         }}
@@ -86,11 +86,11 @@ const TypeLabel = ({ n, text, size, from, to }: Label) => {
   // слово открывается слева направо, как будто его пишут
   const write = interpolate(frame, [from + 3, from + 19], [-5, 110], clamp);
   return (
-    <div style={{ ...row(388), translate: "0 -50%", opacity: out, gap: 44 }}>
+    <div style={{ ...row(380), translate: "0 -50%", opacity: out, gap: 44 }}>
       <div
         style={{
           ...caps,
-          fontSize: 142,
+          fontSize: 124,
           fontFeatureSettings: '"lnum"',
           opacity: digit,
           translate: `0 ${(1 - digit) * 16}px`,
