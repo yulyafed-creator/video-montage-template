@@ -4,4 +4,4 @@
 
 - `cut.json` - куски: файл, начало, конец, текст (`*` - акцент). `prepare.py` собирает дорожку и считает от склеек субтитры, мемы, планы, буквы и звуки.
 - Скорость родная. Убраны повторы: «хвалили за то, что вы удобная», «не надо оправдываться», «и не даёте себе права», «девочка-пай», «даже когда ничего не получается», первая попытка призыва.
-- Сборка: `build.sh` → `cut-person.py incoming/src/hvalili-ig.mp4 public/projects/Hvalili/me --frames 0-100` → `render-reel.sh` основы → второй проход `Hvalili` (`LettersReel`) → `sfx-mix.py` → `check-ig.py`.
+- Сборка: `build.sh` → `render-reel.sh` основы в `out/hvalili-base.mp4` → `cut-person.py out/hvalili-base.mp4 public/projects/Hvalili/me --frames 0-100` (вырезать именно из основы: в ней медленный наезд, иначе края двоятся) → кадры 0-119 композиции `Hvalili` → `finish.sh` → `check-ig.py`.

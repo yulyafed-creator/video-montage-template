@@ -29,7 +29,7 @@ json.dump([dict(start=sec(f), end=sec(end(f, k)), file="../../" + p, name=n, cut
 Z = [("за что", 1), ("Золотой", 1.08), ("Говорите", 1), ("Причём", 1.12), ("Попробуйте на", 1), ("И ничего", 1.08), ("Второе", 1), ("Вас хвалили", 1.08), ("Скорее всего, вы устаёте даже", 1), ("Попробуйте дать", 1.06), ("которым", 1.13), ("Третье", 1),
      ("Вас хвалят", 1.08), ("не спрашивает", 1), ("устала", 1.12), ("Никому", 1.04), ("А вот", 1), ("Потому", 1.1), ("Ну, хоть", 1.15), ("Так вот", 1), ("даже когда", 1.1), ("вы всё равно", 1.04), ("Напишите", 1)]
 json.dump([[sec(at(t)), z, 0] for t, z in Z], open(D / "camera.json", "w"))
-hook = 100; json.dump(dict(behind=[[0, hook]], titles=[dict(sub="title", sizes=json.load(open("public/projects/Hvalili/abc/title/sizes.json")), size=172, cx=540, cy=338, k=.62, **{"from": 0, "to": sec(hook)}, early=.4)]), open(D / "letters.json", "w"))
+hook = 100; json.dump(dict(behind=[[0, hook]], titles=[dict(sub="title", sizes=json.load(open("public/projects/Hvalili/abc/title/sizes.json")), size=172, cx=540, cy=372, k=.55, **{"from": 0, "to": sec(hook)}, early=.4)]), open(D / "letters.json", "w"))
 S_ = [(0, "riser", .9)] + [(f, "pop", .8) for f, *_ in M] + [(at(t), "whoosh", .45) for t in ("И первое", "Второе", "Третье", "А вот")] + [(at("Причём"), "thud", .6), (at("Ну, хоть"), "thud", .5), (at("Так вот"), "chime", .45)]
 json.dump([dict(t=sec(f), kind=k, gain=g) for f, k, g in sorted(S_)], open(D / "sfx.json", "w"))
 print("мемы", open(D / "memes.json").read())
