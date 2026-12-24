@@ -93,7 +93,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("text"); ap.add_argument("out", type=Path)
     ap.add_argument("--color", default="D98C9A"); ap.add_argument("--size", type=int, default=260)
     ap.add_argument("--narrow", type=float, default=1.0, help="сжатие по ширине до надувания, чтобы слово поместилось")
-    a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
+    a = ap.parse_args(); a.text = a.text.replace(" ", "").replace("Ё", "Е"); a.out.mkdir(parents=True, exist_ok=True)  # пробелы задаёт gapAfter, точки над Ё не помещаются
     with ProcessPoolExecutor(3) as ex:
         s = list(ex.map(letter, [(i, c, a.out, a.color, a.size, a.narrow) for i, c in enumerate(a.text)]))
     (a.out / "sizes.json").write_text(json.dumps(s)); print(len(s), "букв", s[:3])
