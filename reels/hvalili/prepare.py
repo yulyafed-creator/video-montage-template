@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2, numpy as np
 S, D, R = Path("incoming/src/hvalili"), Path("reels/hvalili"), 48000
 V = 1.1   # скорость
-CW, CH, W0, H0, L0, T0 = 1038, 1776, 978, 1673, 51, 78   # вырез из съёмки -> место в кадре: 978 px шириной видны на телефоне целиком
+CW, CH, W0, H0, L0, T0 = 940, 1846, 978, 1920, 51, 0   # вырез из съёмки -> место в кадре: на всю высоту, поля только по бокам (их срезает телефон)
 FIELD = (11, 9, 8)   # цвет полей BGR (тёплый почти чёрный)
 # кусок, начало, конец, слова через | (исправленные), пауза после фразы оставлена внутри интервала
 SEG = [tuple(x) for x in json.load(open(D / "cut.json"))]
@@ -48,7 +48,7 @@ if "--words" in sys.argv: sys.exit()
 
 TAKES = json.load(open(D / "takes.json"))   # дубль -> центр лица, линия глаз, множитель; на весь кусок постоянные
 # мягкий зум: плавно ближе к ключевой фразе и так же плавно назад. (фраза, приближение)
-KEY = [("устаёте", 1.05), ("Причём", 1.06), ("сначала сказать", 1.06), ("которым вы", 1.06), ("никто не спрашивает", 1.05), ("Никому не", 1.06), ("А вот если", 1.05), ("Ну, хоть", 1.06), ("вас можно любить", 1.06)]
+KEY = [("устаёте", 1.04), ("Причём", 1.045), ("сначала сказать", 1.045), ("которым вы", 1.045), ("никто не спрашивает", 1.04), ("Никому не", 1.045), ("А вот если", 1.04), ("Ну, хоть", 1.045), ("вас можно любить", 1.045)]
 ZIN, ZOUT = 27, 33   # кадров на приближение и на отдаление
 soft = lambda t: (lambda c: c * c * c * (c * (6 * c - 15) + 10))(np.clip(t, 0, 1))
 def zoom(n):
@@ -56,22 +56,18 @@ def zoom(n):
     for t, k in KEY:
         a = at(t); e = max(nx(a), a + ZIN + 6); z = max(z, 1 + (k - 1) * float(soft((n - a) / ZIN) * (1 - soft((n - e) / ZOUT))))
     return z
-yy, xx = np.mgrid[0:H0, 0:W0].astype(np.float32); RAD = 20   # край со скруглением, как у фотографии
-qx, qy = np.maximum(np.abs(xx - (W0 - 1) / 2) - W0 / 2 + RAD, 0), np.maximum(np.abs(yy - (H0 - 1) / 2) - H0 / 2 + RAD, 0)
-MASK = np.clip(RAD + .5 - np.hypot(qx, qy), 0, 1)[..., None]
-
 
 def seg(i):
     cv2.setNumThreads(1); n, a, _, _ = SEG[i]; W, H = 1080, 1920; f0 = int(a * 30); need = int(fr[i] * V + a * 30 - f0) + 2; out = f"/tmp/hvseg/{i:02d}.mp4"
     raw = subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-i", S / f"IMG_{n}.mov", "-an", "-vf", f"fps=30,trim=start_frame={f0}:end_frame={f0 + need}", "-fps_mode", "passthrough", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
     F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3); field = np.full((H, W, 3), FIELD, np.uint8)
     wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-threads", "1", "-preset", "veryfast", "-crf", "9", out], stdin=subprocess.PIPE)
-    cx, ey, k = TAKES[str(n)]; cw, ch = CW / k, CH / k; x0, y0 = float(np.clip(cx - .54 * cw, 0, W - cw)), float(np.clip(ey - .40 * ch, 0, H - ch))
+    cx, ey, k = TAKES[str(n)]; k = 1 + (k - 1) * .6; cw, ch = CW / k, CH / k; x0, y0 = float(np.clip(cx - .54 * cw, 0, W - cw)), float(np.clip(ey - .40 * ch, 0, H - ch))
     for m in range(fr[i]):
         z = zoom(int(start[i]) + m); g = W0 / cw * z; px, py = x0 + .54 * cw, y0 + .40 * ch   # приближение к лицу
         M = np.float32([[g, 0, .54 * W0 - px * g], [0, g, .40 * H0 - py * g]]); c = min(int(a * 30 - f0 + m * V + .5), len(F) - 1)
         q = cv2.warpAffine(F[c], M, (W0, H0), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-        f = field.copy(); f[T0:T0 + H0, L0:L0 + W0] = np.clip(q * MASK + np.float32(FIELD) * (1 - MASK) + .5, 0, 255); wr.stdin.write(f.tobytes())
+        f = field.copy(); f[T0:T0 + H0, L0:L0 + W0] = np.clip(q + .5, 0, 255); wr.stdin.write(f.tobytes())
     wr.stdin.close(); assert wr.wait() == 0; return out
 
 
