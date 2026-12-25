@@ -33,7 +33,7 @@ def end(f, k):
     for _ in range(k): f = nx(f)
     return f
 json.dump([dict(start=sec(f), end=sec(end(f, k)), file="../../" + p, name=n, cut=True) for f, k, p, n in M], open(D / "memes.json", "w"), ensure_ascii=False)
-json.dump([[0, 1, 0]], open(D / "camera.json", "w"))   # приближений поверх нет: наезд уже в дорожке
+json.dump([sec(int(c)) for c in start[1:-1]], open(D / "cuts.json", "w")); json.dump([[0, 1, 0]], open(D / "camera.json", "w"))   # приближений поверх нет: наезд уже в дорожке
 # заголовок и типажи: каллиграфия + антиква (ScriptTitle.tsx, выбор автора 24.12), буквы над лицом
 hook = at("И первое"); T = []
 for i, (t, name, size) in enumerate((("И первое", "Удобная", 134), ("Второе", "Отличница", 134), ("Третье", "Самостоятельная", 108), ("А вот", "Незаметная", 125)), 1):
@@ -47,48 +47,81 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(R), "-a
 if "--words" in sys.argv: sys.exit()
 
 
-TAKES = json.load(open(D / "takes.json"))   # дубль -> центр лица и линия глаз в точках съёмки
+TAKES = json.load(open(D / "takes.json"))   # дубль -> центр лица, линия глаз, множитель: в первых дублях автор сидит дальше, размер лица выровнен
 yy, xx = np.mgrid[0:H0, 0:W0].astype(np.float32); RAD = 20   # чёткий край со скруглением, как у фотографии
 qx, qy = np.maximum(np.abs(xx - (W0 - 1) / 2) - W0 / 2 + RAD, 0), np.maximum(np.abs(yy - (H0 - 1) / 2) - H0 / 2 + RAD, 0)
 MASK = np.clip(RAD + .5 - np.hypot(qx, qy), 0, 1)[..., None]
 
 
-def seg(i):
+def pair(i):
+    """склейка i: куда уходит лицо из последнего кадра куска i в первый кадр i+1. По движению, а не по детектору: он промахивается на наклоне"""
+    cv2.setNumThreads(1); P = []; w, h = 432, 740
+    for j, t in ((i, SEG[i][1] + (fr[i] - 4) / 30 * V), (i + 1, SEG[i + 1][1] + 3 / 30 * V)):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-ss", f"{t:.3f}", "-i", S / f"IMG_{SEG[j][0]}.mov", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+        f = np.frombuffer(raw, np.uint8).reshape(1920, 1080); x0, y0, cw, ch = map(int, window(*TAKES[str(SEG[j][0])])); P.append(cv2.resize(f[y0:y0 + ch, x0:x0 + cw], (w, h), interpolation=cv2.INTER_AREA))
+    fl = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(P[0], P[1], None)
+    gy, gx = np.mgrid[int(.25 * h):int(.5 * h):4, int(.33 * w):int(.72 * w):4]; a = np.stack([gx, gy], -1).reshape(-1, 2).astype(np.float32); b = a + fl[gy, gx].reshape(-1, 2)
+    M, _ = cv2.estimateAffinePartial2D(a, b, method=cv2.RANSAC, ransacReprojThreshold=4)
+    if M is None: return 0., 0., 1.
+    c = M @ [.54 * w, .372 * h, 1]; return float(c[0] / w - .54), float((c[1] - .372 * h) / w), float(np.clip(np.hypot(M[0, 0], M[1, 0]), .85, 1.18))
+
+
+def meet(ex):
+    """на каждой склейке лица с двух сторон сходятся посередине; поправка плавно уходит за 0,8 с"""
+    N = len(SEG); fix = np.zeros((N, 2, 3)); fix[..., 2] = 1; base = lambda j: max(1.035, TAKES[str(SEG[j][0])][2])
+    for i, (dx, dy, z) in enumerate(ex.map(pair, range(N - 1))):
+        ka, kb = base(i), base(i + 1); qa = float(np.clip(ka * z ** .5, 1, 1.13)); qb = float(np.clip(qa * kb / ka / z, 1, 1.13)); qa = float(np.clip(qb * ka / kb * z, 1, 1.13))
+        fix[i, 1], fix[i + 1, 0] = (-dx / 2, -dy / 2, qa / ka), (dx / 2, dy / 2, qb / kb)
+        if abs(z - 1) > .06 or np.hypot(dx, dy) > .06: print(f"склейка {i} ({start[i + 1] / 30:.1f} с): лицо сдвигалось на {np.hypot(dx, dy) * 1080:.0f} точек, размер {z - 1:+.0%} - сведено")
+    return fix
+
+
+def window(cx, ey, k, dx=0., dy=0., z=1.):
+    """окно в съёмке; глаза во всех дублях на одной линии, за край съёмки не выходит"""
+    k = max(1.0, max(k, 1.035) * z); cw, ch = CW / k, CH / k
+    return float(np.clip(cx + (dx - .54) * cw, 0, 1080 - cw)), float(np.clip(ey + (dy - .372 * CH / CW) * cw, 0, 1920 - ch)), cw, ch
+
+
+def seg(job):
+    i, fix = job
     out = f"/tmp/hvseg/{i:02d}.mp4"
     if os.environ.get("ONLY") and str(i) not in os.environ["ONLY"].split(","): return out
     cv2.setNumThreads(1); n, a, _, _ = SEG[i]; W, H = 1080, 1920; f0 = int(a * 30); need = int(fr[i] * V + a * 30 - f0) + 3
     raw = subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-i", S / f"IMG_{n}.mov", "-an", "-vf", f"fps=30,trim=start_frame={f0}:end_frame={f0 + need}", "-fps_mode", "passthrough", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
-    F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3); field = np.full((H, W, 3), FIELD, np.uint8)
-    wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-threads", "1", "-preset", "veryfast", "-crf", "9", out], stdin=subprocess.PIPE)
+    F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
+    wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W0}x{H0}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv444p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-threads", "1", "-preset", "veryfast", "-crf", "9", out], stdin=subprocess.PIPE)
     dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST); g = lambda k: cv2.cvtColor(cv2.resize(F[k], (W // 2, H // 2), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
-    cx, ey = TAKES[str(n)]; x0, y0 = float(np.clip(cx - 540, 0, W - CW)), float(np.clip(ey - 705, 0, H - CH))   # глаза во всех дублях на одной линии
+    ease = lambda t: (1 - min(1, t)) ** 2 * (1 + 2 * min(1, t)); L = min(.8 * 30, fr[i] / 2)
     for m in range(fr[i]):
         z = float(1 + BREATH * .5 * (1 - np.cos(2 * np.pi * (int(start[i]) + m) / 30 / PERIOD)))   # одна непрерывная волна через все склейки
-        px, py = CW / 2, 640.; bx = x0 + px + ((xx + .5) * CW / W0 - px) / z - .5; by = y0 + py + ((yy + .5) * CH / H0 - py) / z - .5; bx, by = bx.astype(np.float32), by.astype(np.float32)
+        u, v = ease(m / L), ease((fr[i] - 1 - m) / L)
+        x0, y0, cw, ch = window(*TAKES[str(n)], *(fix[0][:2] * u + fix[1][:2] * v), fix[0][2] ** u * fix[1][2] ** v)
+        px, py = cw / 2, .372 * ch; bx = x0 + px + ((xx + .5) * cw / W0 - px) / z - .5; by = y0 + py + ((yy + .5) * ch / H0 - py) / z - .5; bx, by = bx.astype(np.float32), by.astype(np.float32)
         p = a * 30 - f0 + m * V; c = min(int(p + .5), len(F) - 1); d = p - c; o = c + (1 if d > 0 else -1); x, y = bx, by
         if abs(d) > .04 and 0 <= o < len(F):   # до середины между кадрами: сдвиг ближайшего по движению
             fl = cv2.resize(dis.calc(g(c), g(o), None), (W, H)) * 2 * abs(d)
             fl = cv2.remap(fl, bx, by, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); x, y = bx - fl[..., 0], by - fl[..., 1]
-        q = cv2.remap(F[c], x, y, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-        f = field.copy(); f[T0:T0 + H0, L0:L0 + W0] = np.clip(q * MASK + np.float32(FIELD) * (1 - MASK) + .5, 0, 255); wr.stdin.write(f.tobytes())
+        wr.stdin.write(cv2.remap(F[c], x, y, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).tobytes())
     wr.stdin.close(); assert wr.wait() == 0; return out
 
 
 def soften(src, dst, half=3):
     """Стык без рывка: по half кадров с каждой стороны склейки заменяются перетеканием одного положения в другое."""
-    W, H = 1080, 1920; dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
+    W, H = W0, H0; dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
     spans = [(round(m["start"] * 30), round(m["end"] * 30)) for m in json.load(open(D / "memes.json"))]; cuts = {int(c) for c in start[1:-1] if not any(a <= c <= b for a, b in spans)}
     rd = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-pix_fmt", "bgr24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
-    wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "veryfast", "-crf", "9", dst], stdin=subprocess.PIPE)
-    buf, n, S3 = {}, 0, W * H * 3
+    wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "8", dst], stdin=subprocess.PIPE)
+    buf, n, S3 = {}, 0, W * H * 3; field = np.full((1920, 1080, 3), FIELD, np.uint8)
+    def put(q):
+        f = field.copy(); f[T0:T0 + H0, L0:L0 + W0] = np.clip(q.astype(np.float32) * MASK + np.float32(FIELD) * (1 - MASK) + .5, 0, 255); wr.stdin.write(f.tobytes())
     def morph(A, B, t):
         sm = lambda f: cv2.GaussianBlur(cv2.cvtColor(cv2.resize(f, (W // 4, H // 4), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY), (0, 0), 1.2)
-        up = lambda f: cv2.GaussianBlur(cv2.resize(f, (W, H)) * 4, (0, 0), 6)
+        up = lambda f: cv2.resize(cv2.GaussianBlur(f, (0, 0), 16), (W, H)) * 4   # поле движения очень гладкое: иначе рябь по стеклу и фону
         ab, ba = up(dis.calc(sm(A), sm(B), None)), up(dis.calc(sm(B), sm(A), None))
         a = cv2.remap(A, gx - t * ab[..., 0], gy - t * ab[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); b = cv2.remap(B, gx - (1 - t) * ba[..., 0], gy - (1 - t) * ba[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-        k = np.clip((t - .25) / .5, 0, 1); return cv2.addWeighted(a, 1 - k, b, k, 0)
+        k = np.clip((t - .3) / .4, 0, 1); return cv2.addWeighted(a, 1 - k, b, k, 0)
     def flush(upto):
-        for k in sorted(q for q in buf if q < upto): wr.stdin.write(buf.pop(k).tobytes())
+        for k in sorted(q for q in buf if q < upto): put(buf.pop(k))
     while len(r := rd.stdout.read(S3)) == S3:
         buf[n] = np.frombuffer(r, np.uint8).reshape(H, W, 3); n += 1; c = n - 1 - half
         if c in cuts and c - half - 1 in buf:
@@ -100,7 +133,9 @@ def soften(src, dst, half=3):
 
 if __name__ == "__main__":
     Path("/tmp/hvseg").mkdir(exist_ok=True)
-    with ProcessPoolExecutor(4) as ex: files = list(ex.map(seg, range(len(SEG))))   # ONLY=0,1 - пересчитать только эти куски
+    if os.environ.get("SOFT"): files = [f"/tmp/hvseg/{i:02d}.mp4" for i in range(len(SEG))]   # SOFT=1: только стыки заново
+    else:
+      with ProcessPoolExecutor(4) as ex: files = list(ex.map(seg, list(enumerate(meet(ex)))))   # ONLY=0,1 - пересчитать только эти куски
     Path("/tmp/hvseg/l.txt").write_text("".join(f"file '{f}'\n" for f in files))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "/tmp/hvseg/l.txt", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "/tmp/hv.f32", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "pcm_s16le", "/tmp/hvseg/all.mov"], check=True)
     soften("/tmp/hvseg/all.mov", "/tmp/hvseg/soft.mp4")
