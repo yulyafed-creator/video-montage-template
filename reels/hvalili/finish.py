@@ -28,5 +28,6 @@ for i, (a, b) in enumerate(R):
     if a > pos: fc += f"[0:v]{TV}trim=start_frame={pos}:end_frame={a},setpts=PTS-STARTPTS[b{i}];"; seq += f"[b{i}]"
     fc += f"[{i + 1}:v]{TV}trim=end_frame={b - a},setpts=PTS-STARTPTS[t{i}];"; seq += f"[t{i}]"; pos = b
 fc += f"[0:v]{TV}trim=start_frame={pos},setpts=PTS-STARTPTS[z];" + seq + "[z]" + f"concat=n={seq.count('[') + 1}:v=1[v]"
-subprocess.run(cmd + ["-filter_complex", fc, "-map", "[v]", "-map", "0:a", "-r", "30", "-c:v", "libx264", "-b:v", "16M", "-maxrate", "20M", "-bufsize", "32M", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "copy", "-movflags", "+faststart", "out/hvalili-raw.mp4"], check=True)
-subprocess.run([".venv/bin/python", "scripts/sfx-mix.py", "out/hvalili-raw.mp4", "reels/hvalili/sfx.json", out], check=True); print("куски", R)
+cmd += ["-i", "incoming/src/hvalili-voice.wav"]   # звук - оригинал с ускорением, мимо обработки импорта
+subprocess.run(cmd + ["-filter_complex", fc, "-map", "[v]", "-map", f"{len(R) + 1}:a", "-r", "30", "-c:v", "libx264", "-b:v", "16M", "-maxrate", "20M", "-bufsize", "32M", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "pcm_s16le", "out/hvalili-raw.mov"], check=True)
+subprocess.run([".venv/bin/python", "scripts/sfx-mix.py", "out/hvalili-raw.mov", "reels/hvalili/sfx.json", out], check=True); print("куски", R)

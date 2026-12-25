@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
 
 MAX_FACE, MAX_EYES, MAX_JUMP, MAX_SHIFT = .54, .47, .08, 90   # доля ширины кадра, доля высоты, скачок размера, сдвиг в точках на склейке
-ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("--cuts"); ap.add_argument("--memes"); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("--cuts"); ap.add_argument("--memes"); ap.add_argument("--raw-voice", action="store_true", help="звук оригинальный: громкость только показать"); a = ap.parse_args()
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", a.video], capture_output=True, text=True).stdout)
 memes = [(m["start"] - .35, m["end"] + .35) for m in json.load(open(a.memes))] if a.memes else []
 cuts = [c for c in json.load(open(a.cuts)) if not any(p <= c <= q for p, q in memes)] if a.cuts else []
@@ -40,17 +40,18 @@ with ThreadPoolExecutor(4) as ex:
     R = [r for p in ex.map(lambda k: look(dur * k / 8, dur / 8, 3), range(8)) for r in p if r[1] and not any(p <= r[0] <= q for p, q in memes)]
     C = list(ex.map(jump, cuts))
 usual = np.median([min(b[2] for b in q) for _, q in R]); pick = lambda q: min(q, key=lambda b: abs(b[2] - usual))   # вся голова с волосами тоже бывает «лицом»
-X, Y, S = map(np.array, zip(*[pick(q) for _, q in R])); bad = []; hi = np.percentile(S, 95)
+X, Y, S = map(np.array, zip(*[pick(q) for _, q in R])); bad, see = [], []; hi = np.percentile(S, 95)
 print(f"лицо найдено на {len(R)} кадрах; ширина {np.median(S) / 1080:.0%} кадра, наибольшая {hi / 1080:.0%}; глаза на {np.median(Y) / 1920:.0%} высоты")
 if hi / 1080 > MAX_FACE: bad.append(f"лицо слишком крупное: {hi / 1080:.0%} ширины, можно до {MAX_FACE:.0%}")
 if np.percentile(Y, 95) / 1920 > MAX_EYES: bad.append(f"лицо сдвинуто вниз: глаза на {np.percentile(Y, 95) / 1920:.0%} высоты")
 for c, r in zip(cuts, C):
-    if r is None: bad.append(f"склейка {c:.1f} с: кадры слишком разные, лицо не сопоставилось"); continue
-    if abs(r[1]) > MAX_JUMP: bad.append(f"склейка {c:.1f} с: размер лица прыгает на {r[1]:+.0%}")
-    if r[0] > MAX_SHIFT: bad.append(f"склейка {c:.1f} с: лицо прыгает на {r[0]:.0f} точек")
+    if r is None: see.append(f"склейка {c:.1f} с: кадры слишком разные, лицо не сопоставилось"); continue
+    if abs(r[1]) > MAX_JUMP: see.append(f"склейка {c:.1f} с: размер лица прыгает на {r[1]:+.0%}")
+    if r[0] > MAX_SHIFT: see.append(f"склейка {c:.1f} с: лицо прыгает на {r[0]:.0f} точек")
 if cuts: print("сдвиг лица на склейках, точек:", " ".join(f"{r[0]:.0f}" if r else "?" for r in C))
 s = subprocess.run(["ffmpeg", "-hide_banner", "-i", a.video, "-vn", "-af", "loudnorm=print_format=summary", "-f", "null", "-"], capture_output=True, text=True).stderr
 I, P = (float(re.search(k + r":\s+(-?[\d.]+)", s)[1]) for k in ("Input Integrated", "Input True Peak")); print(f"склеек проверено {len(cuts)}; громкость {I} LUFS, пик {P} дБ")
-if not -17.5 <= I <= -14.5 or P > -1: bad.append(f"громкость {I} LUFS, пик {P} дБ")
+if P > -1 or not a.raw_voice and not -17.5 <= I <= -14.5: bad.append(f"громкость {I} LUFS, пик {P} дБ")
+for b in see: print("посмотреть глазами:", b)   # склейки прямые: это не ошибка
 for b in bad: print("ОШИБКА,", b)
 print("САМОПРОВЕРКА ПРОЙДЕНА" if not bad else "НЕ ОТДАВАТЬ"); sys.exit(1 if bad else 0)

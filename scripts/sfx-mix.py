@@ -70,4 +70,4 @@ db = lambda v: 20 * np.log10(v + 1e-9)
 print(f"звуков {len(events)}, пик эффектов {db(abs(fx).max()):.1f} дБ, пик смеси {db(abs(mix).max()):.1f} дБ, общий множитель {k:.3f}")
 with tempfile.TemporaryDirectory() as d:
     raw = Path(d) / "m.f32"; raw.write_bytes(mix.astype(np.float32).tobytes())
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-f", "f32le", "-ar", str(R), "-ac", "2", "-i", str(raw), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", dst], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-f", "f32le", "-ar", str(R), "-ac", "2", "-i", str(raw), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", dst], check=True)

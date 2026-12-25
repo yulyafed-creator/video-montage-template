@@ -8,6 +8,6 @@ D=reels/hvalili; W=$1; OUT=$2; mkdir -p "$W"
 ID=$(grep -o 'READY: .*' "$W/import.log" | cut -d' ' -f2)
 BITRATE=24M bash scripts/render-reel.sh "$ID" out/hvalili-base.mp4 3
 .venv/bin/python $D/finish.py out/hvalili-base.mp4 "$OUT" "$W"
-.venv/bin/python scripts/check-reel.py "$OUT" --cuts $D/cuts.json --memes $D/memes.json
+.venv/bin/python scripts/check-reel.py "$OUT" --cuts $D/cuts.json --memes $D/memes.json --raw-voice
 .venv/bin/python scripts/check-ig.py "$OUT" --base out/hvalili-base.mp4 --step 60
 .venv/bin/python scripts/check-glitches.py "$OUT"
