@@ -23,20 +23,32 @@ def look(t0, sec, fps):
     return [(t0 + i / fps, [(2 * (x + w / 2), 2 * (y + h * .42), 2 * w) for x, y, w, h in c.detectMultiScale(f, 1.03, 5, minSize=(150, 150))]) for i, f in enumerate(np.frombuffer(raw, np.uint8).reshape(-1, 960, 540))]
 
 
+def jump(c):
+    """сдвиг и размер лица между кадрами до и после склейки - по движению точек лица: детектор на наклонённой голове ошибается"""
+    P = []
+    for t in (c - .15, c + .12):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-ss", f"{t:.3f}", "-i", a.video, "-frames:v", "1", "-vf", "scale=432:768", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+        P.append(np.frombuffer(raw, np.uint8).reshape(768, 432))
+    fl = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(P[0], P[1], None)
+    gy, gx = np.mgrid[215:385:4, 150:300:4]; p = np.stack([gx, gy], -1).reshape(-1, 2).astype(np.float32); q = p + fl[gy, gx].reshape(-1, 2)
+    M, ok = cv2.estimateAffinePartial2D(p, q, method=cv2.RANSAC, ransacReprojThreshold=4)
+    if M is None or ok.mean() < .3: return None
+    m = M @ [225, 300, 1] - [225, 300]; return float(np.hypot(*m)) * 2.5, float(np.hypot(M[0, 0], M[1, 0])) - 1
+
+
 with ThreadPoolExecutor(4) as ex:
     R = [r for p in ex.map(lambda k: look(dur * k / 8, dur / 8, 3), range(8)) for r in p if r[1] and not any(p <= r[0] <= q for p, q in memes)]
-    C = list(ex.map(lambda c: (look(c - .27, .14, 30), look(c + .14, .14, 30)), cuts))
+    C = list(ex.map(jump, cuts))
 usual = np.median([min(b[2] for b in q) for _, q in R]); pick = lambda q: min(q, key=lambda b: abs(b[2] - usual))   # вся голова с волосами тоже бывает «лицом»
 X, Y, S = map(np.array, zip(*[pick(q) for _, q in R])); bad = []; hi = np.percentile(S, 95)
 print(f"лицо найдено на {len(R)} кадрах; ширина {np.median(S) / 1080:.0%} кадра, наибольшая {hi / 1080:.0%}; глаза на {np.median(Y) / 1920:.0%} высоты")
 if hi / 1080 > MAX_FACE: bad.append(f"лицо слишком крупное: {hi / 1080:.0%} ширины, можно до {MAX_FACE:.0%}")
 if np.percentile(Y, 95) / 1920 > MAX_EYES: bad.append(f"лицо сдвинуто вниз: глаза на {np.percentile(Y, 95) / 1920:.0%} высоты")
-for c, (p, q) in zip(cuts, C):
-    p, q = ([pick(b) for _, b in z if b] for z in (p, q))
-    if len(p) < 2 or len(q) < 2: print(f"склейка {c:.1f} с: лицо не найдено, посмотреть глазами"); continue
-    p, q = np.median(p, 0), np.median(q, 0); d = np.hypot(*(p - q)[:2])
-    if abs(q[2] / p[2] - 1) > MAX_JUMP: bad.append(f"склейка {c:.1f} с: размер лица прыгает на {q[2] / p[2] - 1:+.0%}")
-    if d > MAX_SHIFT: bad.append(f"склейка {c:.1f} с: лицо прыгает на {d:.0f} точек")
+for c, r in zip(cuts, C):
+    if r is None: bad.append(f"склейка {c:.1f} с: кадры слишком разные, лицо не сопоставилось"); continue
+    if abs(r[1]) > MAX_JUMP: bad.append(f"склейка {c:.1f} с: размер лица прыгает на {r[1]:+.0%}")
+    if r[0] > MAX_SHIFT: bad.append(f"склейка {c:.1f} с: лицо прыгает на {r[0]:.0f} точек")
+if cuts: print("сдвиг лица на склейках, точек:", " ".join(f"{r[0]:.0f}" if r else "?" for r in C))
 s = subprocess.run(["ffmpeg", "-hide_banner", "-i", a.video, "-vn", "-af", "loudnorm=print_format=summary", "-f", "null", "-"], capture_output=True, text=True).stderr
 I, P = (float(re.search(k + r":\s+(-?[\d.]+)", s)[1]) for k in ("Input Integrated", "Input True Peak")); print(f"склеек проверено {len(cuts)}; громкость {I} LUFS, пик {P} дБ")
 if not -17.5 <= I <= -14.5 or P > -1: bad.append(f"громкость {I} LUFS, пик {P} дБ")
