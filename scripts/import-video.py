@@ -1120,7 +1120,7 @@ def main():
             # Без знаков препинания, слово печатается по буквам; размер — по роли слова.
             clean = lambda t: html.escape(re.sub(r"[.,!?:;…]+", "", t.lower() if cfg.get("captionLowercase") else t).strip())
             word, lead = clean(c["text"]), clean(c.get("lead", ""))
-            accent_style = "".join(f"{k}:{json.dumps(v)}," for k, v in cfg.get("accentStyle", {}).items())   # акцент другим шрифтом: журнальный курсив
+            accent_style = "".join(f"{k}:{json.dumps(v)}," for k, v in (cfg.get("accentStyle", {}) if c["kind"] == "accent" else {}).items())   # акцент другим шрифтом: журнальный курсив
             sizes = cfg.get("authorSizes", {"small": 28, "normal": 44, "lead": 30, "accent": 86})
             speed = cfg.get("typeFramesPerChar", 1.5)
             type_frames = lambda t: max(1, min(round(len(t) * speed), max(1, (b - a) - 2)))
