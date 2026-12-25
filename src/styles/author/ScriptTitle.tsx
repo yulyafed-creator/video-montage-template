@@ -9,7 +9,8 @@ import {
 
 // Заголовок «каллиграфия + тонкая антиква» (выбор автора 24.12.2026 вместо плюшевых букв).
 // Прописные Cormorant, рукописное Great Vibes. Всё в верхней зоне над лицом, y от 290, x 105-975.
-type Hook = { caps: string; script: string; to: number };
+type Enter = "still" | "shutter" | "typewriter";
+type Hook = { caps: string; script: string; to: number; enter?: Enter };
 type Label = {
   n: number;
   text: string;
@@ -44,37 +45,75 @@ const caps = {
 } as const;
 const script = { fontFamily: "Great Vibes", fontWeight: 400 } as const;
 
-const HookTitle = ({ caps: top, script: word, to }: Hook) => {
+// Кадр, на котором рукописное слово начинает писаться: под него ставятся звуки (sfx).
+export const SCRIPT_AT: Record<Enter, number> = {
+  still: -99,
+  shutter: 13,
+  typewriter: 27,
+};
+
+const HookTitle = ({ caps: top, script: word, to, enter = "still" }: Hook) => {
   const frame = useCurrentFrame();
   if (frame >= to) return null;
   const out = interpolate(frame, [to - 7, to], [1, 0], clamp);
-  // с первого кадра всё видно (это обложка), дальше только мягкое оседание
-  const settle = ease(interpolate(frame, [0, 26], [0, 1], clamp));
+  const shot =
+    enter === "shutter" ? ease(interpolate(frame, [4, 26], [0, 1], clamp)) : 1;
+  const seen =
+    enter === "shutter" ? interpolate(frame, [4, 8], [0, 1], clamp) : 1;
+  const typed = enter === "typewriter" ? Math.floor((frame - 2) / 1.5) : 99;
+  const start = SCRIPT_AT[enter];
+  const write = interpolate(frame, [start, start + 18], [-6, 112], clamp);
   return (
-    <div style={{ opacity: out }}>
-      <div
-        style={{
-          ...row(326),
-          ...caps,
-          fontSize: 74,
-          translate: "0 -50%",
-          letterSpacing: `${0.02 + 0.012 * (1 - settle)}em`,
-        }}
-      >
-        {top}
+    <>
+      {enter === "shutter" ? (
+        <AbsoluteFill
+          style={{
+            background: "#0D0906",
+            opacity: interpolate(
+              frame,
+              [3, 4, 5, 8],
+              [0, 0.62, 0.42, 0],
+              clamp,
+            ),
+          }}
+        />
+      ) : null}
+      <div style={{ opacity: out }}>
+        <div
+          style={{
+            ...row(326),
+            ...caps,
+            fontSize: 74,
+            translate: "0 -50%",
+            opacity: seen,
+            letterSpacing: `${0.02 + 0.13 * (1 - shot)}em`,
+            filter: shot < 1 ? `blur(${(1 - shot) * 5}px)` : undefined,
+          }}
+        >
+          {[...top].map((letter, i) => (
+            <span
+              key={i}
+              style={{ opacity: i < typed ? 1 : 0, whiteSpace: "pre" }}
+            >
+              {letter}
+            </span>
+          ))}
+        </div>
+        <div
+          style={{ ...row(454), ...script, fontSize: 158, translate: "0 -50%" }}
+        >
+          <div
+            style={{
+              padding: "60px 60px",
+              margin: "-60px -60px",
+              maskImage: `linear-gradient(97deg, #000 ${write - 9}%, transparent ${write}%)`,
+            }}
+          >
+            {word}
+          </div>
+        </div>
       </div>
-      <div
-        style={{
-          ...row(454),
-          ...script,
-          fontSize: 158,
-          translate: "0 -50%",
-          scale: String(1.035 - 0.035 * settle),
-        }}
-      >
-        {word}
-      </div>
-    </div>
+    </>
   );
 };
 
@@ -113,6 +152,21 @@ const TypeLabel = ({ n, text, size, from, to }: Label) => {
   );
 };
 
+export const ScriptTitles = ({
+  hook,
+  labels,
+}: {
+  hook: Hook;
+  labels: Label[];
+}) => (
+  <>
+    <HookTitle {...hook} />
+    {labels.map((label) => (
+      <TypeLabel key={label.n} {...label} />
+    ))}
+  </>
+);
+
 export const ScriptReel = ({
   dir,
   hook,
@@ -125,9 +179,6 @@ export const ScriptReel = ({
   <AbsoluteFill>
     <OffthreadVideo src={staticFile(`${dir}/base.mp4`)} muted />
     <Html5Audio src={staticFile(`${dir}/base.mp4`)} />
-    <HookTitle {...hook} />
-    {labels.map((label) => (
-      <TypeLabel key={label.n} {...label} />
-    ))}
+    <ScriptTitles hook={hook} labels={labels} />
   </AbsoluteFill>
 );

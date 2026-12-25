@@ -2,7 +2,7 @@
 
     .venv/bin/python scripts/sfx-mix.py ролик.mp4 события.json выход.mp4
 
-События: [{"t": 1.2, "kind": "whoosh", "gain": 1}]. Виды: riser, whoosh, pop, tick, thud, chime, spring.
+События: [{"t": 1.2, "kind": "whoosh", "gain": 1}]. Виды: riser, whoosh, pop, tick, thud, chime, spring, shutter, key, pen.
 Громкость (рекомендации автора 23.12.2026): эффекты ~10%, нарастание в начале ~15% от полной.
 Видео не перекодируется, голос не меняется.
 """
@@ -43,6 +43,15 @@ def make(kind):
         t = T(0.9); return sum(np.sin(2 * np.pi * f * t) * a * np.exp(-t * d) for f, a, d in ((1318, 1, 5), (1975, .55, 6.5), (2637, .3, 9))) * np.minimum(1, t / 0.004)
     if kind == "spring":
         t = T(0.3); return np.sin(2 * np.pi * np.cumsum(330 + 110 * np.sin(2 * np.pi * 19 * t)) / R) * np.exp(-t * 11) * np.minimum(1, t / 0.004)
+    if kind == "shutter":   # затвор плёночной камеры: два сухих щелчка и мягкий корпус
+        t = T(0.2); x = np.zeros(len(t))
+        for at, a, lo, hi in ((0, 1, 1400, 6500), (.062, .75, 900, 4800)):
+            i = int(at * R); u = t[:len(t) - i]; x[i:] += a * band(rng.standard_normal(len(u)), lo, hi) * np.exp(-u * 150) + a * .5 * np.sin(2 * np.pi * 210 * u) * np.exp(-u * 60)
+        return x * np.minimum(1, t / 0.0008)
+    if kind == "key":   # мягкая клавиша печатной машинки
+        t = T(0.07); return (band(rng.standard_normal(len(t)), 1100, 4200) * np.exp(-t * 170) + .55 * np.sin(2 * np.pi * 330 * t) * np.exp(-t * 85)) * np.minimum(1, t / 0.0008)
+    if kind == "pen":   # перо по бумаге
+        t = T(0.62); return sweep_noise(0.62, 2600, 4200, np.sin(np.pi * t / 0.62) ** .8 * (.55 + .45 * np.sin(2 * np.pi * 7 * t) ** 2))
     raise SystemExit(f"нет звука {kind}")
 
 
