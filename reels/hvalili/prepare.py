@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2, numpy as np
 S, D, R = Path("incoming/src/hvalili"), Path("reels/hvalili"), 48000
 V = 1.1   # скорость
-CW, CH, W0, H0, L0, T0 = 940, 1846, 978, 1920, 51, 0   # вырез из съёмки -> место в кадре: на всю высоту, поля только по бокам (их срезает телефон)
+CW, CH, W0, H0, L0, T0 = 978, 1920, 978, 1920, 51, 0   # вырез из съёмки -> место в кадре: на всю высоту, поля только по бокам (их срезает телефон)
 FIELD = (11, 9, 8)   # цвет полей BGR (тёплый почти чёрный)
 # кусок, начало, конец, слова через | (исправленные), пауза после фразы оставлена внутри интервала
 SEG = [tuple(x) for x in json.load(open(D / "cut.json"))]
@@ -46,9 +46,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(R), "-a
 if "--words" in sys.argv: sys.exit()
 
 
-TAKES = json.load(open(D / "takes.json"))   # дубль -> центр лица, линия глаз, множитель; на весь кусок постоянные
+TAKES = json.load(open(D / "takes.json"))   # дубль -> центр лица, линия глаз, подрезка (1.04 в последних дублях: внизу видны брюки); на весь кусок постоянные
 # мягкий зум: плавно ближе к ключевой фразе и так же плавно назад. (фраза, приближение)
-KEY = [("устаёте", 1.04), ("Причём", 1.045), ("сначала сказать", 1.045), ("которым вы", 1.045), ("никто не спрашивает", 1.04), ("Никому не", 1.045), ("А вот если", 1.04), ("Ну, хоть", 1.045), ("вас можно любить", 1.045)]
+KEY = [("устаёте", 1.035), ("Причём", 1.035), ("сначала сказать", 1.035), ("которым вы", 1.035), ("никто не спрашивает", 1.035), ("Никому не", 1.035), ("А вот если", 1.035), ("Ну, хоть", 1.035), ("вас можно любить", 1.035)]
 ZIN, ZOUT = 27, 33   # кадров на приближение и на отдаление
 soft = lambda t: (lambda c: c * c * c * (c * (6 * c - 15) + 10))(np.clip(t, 0, 1))
 def zoom(n):
@@ -62,7 +62,7 @@ def seg(i):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-i", S / f"IMG_{n}.mov", "-an", "-vf", f"fps=30,trim=start_frame={f0}:end_frame={f0 + need}", "-fps_mode", "passthrough", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
     F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3); field = np.full((H, W, 3), FIELD, np.uint8)
     wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-threads", "1", "-preset", "veryfast", "-crf", "9", out], stdin=subprocess.PIPE)
-    cx, ey, k = TAKES[str(n)]; k = 1 + (k - 1) * .6; cw, ch = CW / k, CH / k; x0, y0 = float(np.clip(cx - .54 * cw, 0, W - cw)), float(np.clip(ey - .40 * ch, 0, H - ch))
+    cx, ey, k = TAKES[str(n)]; cw, ch = CW / k, CH / k; x0, y0 = float(np.clip(cx - .54 * cw, 0, W - cw)), float(np.clip(ey - .40 * ch, 0, H - ch))
     for m in range(fr[i]):
         z = zoom(int(start[i]) + m); g = W0 / cw * z; px, py = x0 + .54 * cw, y0 + .40 * ch   # приближение к лицу
         M = np.float32([[g, 0, .54 * W0 - px * g], [0, g, .40 * H0 - py * g]]); c = min(int(a * 30 - f0 + m * V + .5), len(F) - 1)

@@ -9,7 +9,7 @@ import argparse, json, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
 
-MAX_FACE, MAX_EYES, MAX_JUMP, MAX_SHIFT = .54, .47, .08, 90   # доля ширины кадра, доля высоты, скачок размера, сдвиг в точках на склейке
+MAX_FACE, MAX_EYES, MAX_JUMP, MAX_SHIFT = .55, .47, .08, 90   # доля ширины кадра, доля высоты, скачок размера, сдвиг в точках на склейке
 ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("--cuts"); ap.add_argument("--memes"); ap.add_argument("--raw-voice", action="store_true", help="звук оригинальный: громкость только показать"); a = ap.parse_args()
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", a.video], capture_output=True, text=True).stdout)
 memes = [(m["start"] - .35, m["end"] + .35) for m in json.load(open(a.memes))] if a.memes else []
