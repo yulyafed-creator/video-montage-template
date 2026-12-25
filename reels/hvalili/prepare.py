@@ -38,7 +38,7 @@ hook = at("И первое"); T = []
 for i, (t, name, size) in enumerate((("И первое", "Удобная", 134), ("Второе", "Отличница", 134), ("Третье", "Самостоятельная", 108), ("А вот", "Незаметная", 125)), 1):
     f = at(t); T.append({"n": i, "text": name, "size": size, "from": f, "to": min([f + 105] + [m[0] for m in M if m[0] > f])})
 json.dump(dict(hook=dict(caps="ХОРОШАЯ ДЕВОЧКА", script="Устала", to=hook), labels=T), open(D / "titles.json", "w"), ensure_ascii=False)
-S_ = [(0, "riser", .9)] + [(f, "pop", .8) for f, *_ in M] + [(at(t), "whoosh", .45) for t in ("И первое", "Второе", "Третье", "А вот")] + [(at("Причём"), "thud", .6), (at("Ну, хоть"), "thud", .5), (at("Так вот"), "chime", .45)]
+S_ = [(0, "shutter", 1.1)] + [(f, "pop", .8) for f, *_ in M] + [(at(t), "whoosh", .45) for t in ("И первое", "Второе", "Третье", "А вот")] + [(at("Причём"), "thud", .6), (at("Ну, хоть"), "thud", .5), (at("Так вот"), "chime", .45)]
 json.dump([dict(t=sec(f), kind=k, gain=g) for f, k, g in sorted(S_)], open(D / "sfx.json", "w"))
 print("мемы", open(D / "memes.json").read())
 np.concatenate(parts).tofile("/tmp/hv0.f32")

@@ -8,7 +8,7 @@
   "captionWords": 3,
   "captionLowercase": true,
   "gluePrepositions": true,
-  "captionFont": "Montserrat",
+  "captionFont": "Jost",
   "captionSize": 54,
   "captionY": 1400,
   "splitCaptionY": 768,
@@ -73,23 +73,23 @@
   "bridgeRunSeconds": 0.04,
   "keepTailToEndSeconds": 0.6,
   "wordInnerSilenceSeconds": 0.25,
-  "captionWeight": 700,
-  "captionShadow": "0 2px 12px rgba(0,0,0,.75), 0 0 4px rgba(0,0,0,.7)",
+  "captionWeight": 500,
+  "captionShadow": "0 2px 14px rgba(0,0,0,.62), 0 0 5px rgba(0,0,0,.45)",
   "hookWeight": 700,
   "hookPadding": "0",
   "captionMode": "author",
   "authorSizes": {
-    "small": 26,
-    "normal": 40,
-    "lead": 28,
-    "accent": 80
+    "small": 30,
+    "normal": 46,
+    "lead": 32,
+    "accent": 104
   },
   "typeFramesPerChar": 0,
   "jumpZoom": 1,
   "jumpZoomGapSeconds": 0.3,
   "captionMaxChars": 20,
   "captionHoldMs": 400,
-  "cinematicLook": true,
+  "cinematicLook": false,
   "captionReveal": "phrase",
   "hookStyle": "serif-corners",
   "hookAccentSize": 54,
@@ -104,5 +104,10 @@
   "breatheDrift": 0.025,
   "breatheMinSeconds": 2.2,
   "breatheMaxSeconds": 2.8,
-  "breatheForceSeconds": 3.6
+  "breatheForceSeconds": 3.6,
+  "accentStyle": {
+    "fontFamily": "Cormorant",
+    "fontStyle": "italic",
+    "fontWeight": 500
+  }
 }

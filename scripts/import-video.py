@@ -1120,6 +1120,7 @@ def main():
             # Без знаков препинания, слово печатается по буквам; размер — по роли слова.
             clean = lambda t: html.escape(re.sub(r"[.,!?:;…]+", "", t.lower() if cfg.get("captionLowercase") else t).strip())
             word, lead = clean(c["text"]), clean(c.get("lead", ""))
+            accent_style = "".join(f"{k}:{json.dumps(v)}," for k, v in cfg.get("accentStyle", {}).items())   # акцент другим шрифтом: журнальный курсив
             sizes = cfg.get("authorSizes", {"small": 28, "normal": 44, "lead": 30, "accent": 86})
             speed = cfg.get("typeFramesPerChar", 1.5)
             type_frames = lambda t: max(1, min(round(len(t) * speed), max(1, (b - a) - 2)))
@@ -1132,7 +1133,7 @@ def main():
                 items = ",".join(f'["{clean(t)}",{max(0, round(ms * fps / 1000) - a)}]' for t, ms in c["words"])
                 body = f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1.1}}}}><WordsOn items={{[{items}]}} perChar={{{speed}}}/></div>'
             else:
-                body = (f'<div style={{{{fontSize:{sizes["lead"]}}}}}><TypeOn text="{lead}" frames={{{type_frames(lead)}}}/></div>' if lead else "") + f'<div style={{{{fontSize:{sizes[c["kind"]]},lineHeight:1}}}}><TypeOn text="{word}" frames={{{type_frames(word)}}}/></div>'
+                body = (f'<div style={{{{fontSize:{sizes["lead"]}}}}}><TypeOn text="{lead}" frames={{{type_frames(lead)}}}/></div>' if lead else "") + f'<div style={{{{{accent_style}fontSize:{sizes[c["kind"]]},lineHeight:1}}}}><TypeOn text="{word}" frames={{{type_frames(word)}}}/></div>'
             mid = (a + b) / 2 / fps
             on_light = any(x <= mid <= y for x, y in dark_spans)
             color = "#40372F" if on_light else cfg["captionColor"]
