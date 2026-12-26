@@ -2,11 +2,11 @@
 Как в reels/hvalili: прямые склейки, кадры съёмки как есть, мягкий зум на ключевых фразах, поля по бокам.
 Звук - оригинал: atempo 1,1 и ровная прибавка громкости (съёмка тихая, -34 LUFS), без обработки.
 cut.json: начало, конец, конец речи внутри куска (дальше пауза), слова: * - акцент, _ - не разрывать строку."""
-import json, re, subprocess
+import json, os, re, subprocess
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import cv2, numpy as np
-SRC, D, R, V, GAIN = "incoming/src/scen/IMG_4068.mp4", Path("reels/rovno"), 48000, 1.1, 8
+SRC, D, R, V, GAIN = "incoming/src/scen/IMG_4068.mp4", Path("reels/rovno"), 48000, float(os.environ.get("SPEED", 1.1)), 8
 W0, H0, L0, FIELD = 978, 1920, 51, (11, 9, 8)
 SEG = json.load(open(D / "cut.json")); X = json.load(open(D / "shift.json")) if (D / "shift.json").exists() else [51] * len(SEG)   # левый край выреза, 0-102
 fr = [round((b - a) * 30 / V) for a, b, _, _ in SEG]; start = [int(x) for x in np.cumsum([0] + fr)]; total = start[-1]
