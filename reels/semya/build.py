@@ -1,5 +1,5 @@
 """Рилс из фото с надписями: python reels/semya/build.py план.json выход.mp4 [--base] (--base - без надписей, для check-ig).
-План: {"foto": папка, "sceny": [{photo, sec, light, focus, zoom | video, ot (с какой секунды), fx (центр кадра 0-1), svet; hug (крупно), rk (рукописное), t (текст), y (верх текста)}]}. Склейки прямые, приближение до 5%, звука нет."""
+План: {"foto": папка, "sceny": [{photo, sec, light, focus, zoom | video, ot (с какой секунды), fx (центр кадра 0-1), svet; hug (крупно, hs - размер), rk (рукописное), t (текст), y (верх текста)}]}. Склейки прямые, приближение до 5%, звука нет."""
 import base64, json, pathlib, subprocess, sys, tempfile
 import cv2, numpy as np
 R = pathlib.Path(__file__).resolve().parents[2]; P = json.load(open(sys.argv[1])); base = "--base" in sys.argv
@@ -8,15 +8,15 @@ b = lambda f: base64.b64encode((R / "public/fonts" / f).read_bytes()).decode()
 face = lambda n, f: "".join(f"@font-face{{font-family:{n};src:url(data:font/woff2;base64,{b(f.replace('*', s))});unicode-range:{r}}}" for s, r in (("cyrillic", "U+0400-04FF"), ("latin", "U+0000-00FF,U+2000-206F")))
 css = face("C", "cormorant-*-500-normal.woff2") + face("G", "great-vibes-*-400-normal.woff2") + """*{margin:0}body{width:1080px;height:1920px;color:#FBF3E6;text-align:center;text-shadow:0 2px 10px rgba(12,8,5,.75),0 0 46px rgba(12,8,5,.7)}
 .b{position:absolute;left:115px;width:850px}.h{font:116px/.98 C;text-transform:uppercase}.r{font:142px/1.1 G}.t{font:84px/1.14 C;text-wrap:balance}.t+.t{margin-top:34px}.b:before{content:"";position:absolute;z-index:-1;inset:-190px -260px;background:radial-gradient(closest-side,rgba(14,9,6,.66),rgba(14,9,6,.5) 45%,transparent)}""" + ("body{color:transparent;text-shadow:none}" if base else "")
-nb = lambda t: __import__("re").sub(r"(^|\s)([а-яё]{1,3}) (?=\S)", "\\1\\2\u00a0", t, flags=2)
+nb = lambda t: __import__("re").sub(r"(^|[\s«])([а-яё]{1,3}) (?=\S)", "\\1\\2\u00a0", t, flags=2)
 for i, s in enumerate(P["sceny"]):
-    h = f"<div class=b style='top:{s.get('y', 330)}px'>" + "".join(f"<div class={c}>{nb(x)}</div>" for c, k in (("h", "hug"), ("r", "rk"), ("t", "t")) if s.get(k) for x in s[k].split("\n")) + "</div>"
+    h = f"<div class=b style='top:{s.get('y', 330)}px'>" + "".join(f"<div class={c} style='{'font-size:%dpx' % s['hs'] if c == 'h' and s.get('hs') else ''}'>{nb(x)}</div>" for c, k in (("h", "hug"), ("r", "rk"), ("t", "t")) if s.get(k) for x in s[k].split("\n")) + "</div>"
     (T / f"{i}.html").write_text(f"<meta charset=utf8><style>{css}</style><body>{h}")
     if s.get("photo"): subprocess.run([sys.executable, R / "scripts/old-money-photo.py", pathlib.Path(P["foto"]) / s["photo"], T / f"{i}.jpg", f"--size={SW}x{SH}", f"--light={s.get('light', .9)}", "--contrast=.12", f"--focus={s.get('focus', '.5,.5')}", f"--zoom={s.get('zoom', 1)}"], check=True)
 (T / "s.cjs").write_text(f"const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch(),p=await b.newPage({{viewport:{{width:1080,height:1920}}}});for(let i=0;i<{len(P['sceny'])};i++){{await p.goto('file://{T}/'+i+'.html');await p.evaluate(()=>document.fonts.ready);const r=await p.evaluate(()=>[...document.querySelectorAll('.b>*')].map(e=>{{const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect();return[Math.round(q.left),Math.round(q.right),Math.round(q.top),Math.round(q.bottom)]}}));console.log(i+1,JSON.stringify(r),r.some(q=>q[0]<105||q[1]>975||q[2]<290||q[3]>1500)?'ВНЕ ЗОНЫ':'');await p.screenshot({{path:'{T}/'+i+'.png',omitBackground:true}})}}await b.close()}})()")
 subprocess.run(["node", T / "s.cjs"], check=True)
 def klip(s):   # ч/б кадр из видео, обрезка под вертикаль
-    return subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(s.get("ot", 0)), "-i", str(pathlib.Path(P["foto"]) / f"{s['video']}.mp4"), "-vf",
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-loglevel", "quiet", "-ss", str(s.get("ot", 0)), "-i", str(pathlib.Path(P["foto"]) / f"{s['video']}.mp4"), "-vf",
         f"fps={F},crop=ih*9/16:ih:(iw-ow)*{s.get('fx', .5)}:0,scale={SW}:{SH}:flags=lanczos,format=gray", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
 def kadr(v, s, f):
     d = v.stdout.read(SW * SH)
