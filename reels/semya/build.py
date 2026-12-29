@@ -1,5 +1,5 @@
 """Рилс из фото с надписями: python reels/semya/build.py план.json выход.mp4 [--base] (--base - без надписей, для check-ig).
-План: {"foto": папка, "sceny": [{photo, sec, light, focus, zoom | video, ot (с какой секунды), fx (центр кадра 0-1), svet; hug (крупно, hs - размер), rk (рукописное), t (текст), y (верх текста)}]}. Склейки прямые, приближение до 5%, звука нет."""
+План: {"foto": папка, "sceny": [{photo, sec, light, focus, zoom | video, ot (с какой секунды), fx (центр кадра 0-1), svet, zum (приближение, 0 - выключить для клипа из нескольких фраз); hug (крупно, hs - размер), rk (рукописное), t (текст), y (верх текста)}]}. Склейки прямые, приближение до 5%, звука нет."""
 import base64, json, pathlib, subprocess, sys, tempfile
 import cv2, numpy as np
 R = pathlib.Path(__file__).resolve().parents[2]; P = json.load(open(sys.argv[1])); base = "--base" in sys.argv
@@ -29,7 +29,7 @@ for i, s in enumerate(P["sceny"]):
     im = cv2.imread(str(T / f"{i}.jpg")) if s.get("photo") else None; vid = None if im is not None else klip(s); o = cv2.imread(str(T / f"{i}.png"), -1).astype(np.float32); a = o[..., 3:] / 255; n = round(s["sec"] * F)
     for f in range(n):
         if vid: im = kadr(vid, s, f)
-        z = (W / SW) * (1 + .05 * f / n); M = np.float32([[z, 0, W / 2 - z * SW / 2], [0, z, H / 2 - z * SH / 2]])
+        z = (W / SW) * (1 + s.get('zum', .05) * f / n); M = np.float32([[z, 0, W / 2 - z * SW / 2], [0, z, H / 2 - z * SH / 2]])
         v = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR)
         k = a * (1 if i == 0 else min(1, (f + 1) / 7)); v = (v * (1 - k) + o[..., :3] * k + .5).astype(np.uint8)
         ff.stdin.write(v.tobytes())
