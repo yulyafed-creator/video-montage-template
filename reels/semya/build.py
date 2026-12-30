@@ -1,5 +1,5 @@
 """Рилс из фото с надписями: python reels/semya/build.py план.json выход.mp4 [--base] (--base - без надписей, для check-ig).
-План: {"foto": папка, "sceny": [{photo, sec, light, focus, zoom | video, ot (с какой секунды), fx (центр кадра 0-1), svet, cvet (true - цветное, уже после old-money.sh), zum (приближение, 0 - выключить для клипа из нескольких фраз); hug (крупно, hs - размер), rk (рукописное), t (текст), y (верх текста)}]}. Склейки прямые, приближение до 5%, звука нет."""
+План: {"foto": папка, "sceny": [{photo, sec, light, focus, zoom | video, ot (с какой секунды), fx (центр кадра 0-1), svet, cvet (true - цветное, уже после old-money.sh), zum (приближение, 0 - выключить для клипа из нескольких фраз); hug (крупно, hs - размер), rk (рукописное, rs - размер), t (текст), y (верх текста)}]}. Склейки прямые, приближение до 5%, звука нет."""
 import base64, json, pathlib, subprocess, sys, tempfile
 import cv2, numpy as np
 R = pathlib.Path(__file__).resolve().parents[2]; P = json.load(open(sys.argv[1])); base = "--base" in sys.argv
@@ -10,7 +10,7 @@ css = face("C", "cormorant-*-500-normal.woff2") + face("G", "great-vibes-*-400-n
 .b{position:absolute;left:115px;width:850px}.h{font:116px/.98 C;text-transform:uppercase}.r{font:142px/1.1 G}.t{font:62px/1.2 C;text-wrap:balance}.t+.t{margin-top:34px}.b:before{content:"";position:absolute;z-index:-1;inset:-190px -260px;background:radial-gradient(closest-side,rgba(14,9,6,.66),rgba(14,9,6,.5) 45%,transparent)}""" + ("body{color:transparent;text-shadow:none}" if base else "")
 nb = lambda t: __import__("re").sub(r"(^|[\s«])([а-яё]{1,3}) (?=\S)", "\\1\\2\u00a0", t, flags=2).replace(" - ", "\u00a0- ")
 for i, s in enumerate(P["sceny"]):
-    h = f"<div class=b style='top:{s.get('y', 330)}px'>" + "".join(f"<div class={c} style='{'font-size:%dpx' % s['hs'] if c == 'h' and s.get('hs') else ''}'>{nb(x)}</div>" for c, k in (("h", "hug"), ("r", "rk"), ("t", "t")) if s.get(k) for x in s[k].split("\n")) + "</div>"
+    h = f"<div class=b style='top:{s.get('y', 330)}px'>" + "".join(f"<div class={c} style='{'font-size:%dpx' % s[c + 's'] if s.get(c + 's') else ''}'>{nb(x)}</div>" for c, k in (("h", "hug"), ("r", "rk"), ("t", "t")) if s.get(k) for x in s[k].split("\n")) + "</div>"
     if not (s.get("hug") or s.get("rk") or s.get("t")): h = ""   # кадр без надписи
     (T / f"{i}.html").write_text(f"<meta charset=utf8><style>{css}</style><body>{h}")
     if s.get("photo"): subprocess.run([sys.executable, R / "scripts/old-money-photo.py", pathlib.Path(P["foto"]) / s["photo"], T / f"{i}.jpg", f"--size={SW}x{SH}", f"--light={s.get('light', .9)}", "--contrast=.12", f"--focus={s.get('focus', '.5,.5')}", f"--zoom={s.get('zoom', 1)}"], check=True)
